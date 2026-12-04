@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/persist.js"></script>
+  <script>try{var t=window.Persist?Persist.get("theme"):localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";if(t)document.documentElement.setAttribute("data-theme",t);if(location.protocol!=="file:"&&"PageSwapEvent" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.write('<link rel="stylesheet" href="css/vt.css">');if(sessionStorage.getItem("world.arrive")==="1")document.documentElement.classList.add("is-arriving")}catch(e){}</script>
+  <title>Главная — Успеваемость.ai</title>
+  <meta name="description" content="Стол куратора: кто в зоне риска, почему и что делать">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-world="hero">
+  <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="index.html"><bdi data-i18n="logo">Успеваемость</bdi><span>.ai</span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav.menu">Меню</button>
+      <nav id="nav" class="nav" data-i18n-attr="aria-label:nav.label" aria-label="Основное меню">
+        <a href="index.html" data-i18n="nav.home">Главная</a>
+        <a href="analytics.html" data-i18n="nav.analytics">Аналитика</a>
+        <a href="gallery.html" data-i18n="nav.gallery">Сценарии</a>
+        <a href="about.html" data-i18n="nav.about">Методика</a>
+        <a href="contact.html" data-i18n="nav.contact">Контакты</a>
+      </nav>
+      <!-- Сюда скриптами добавляются: переключатель языка (i18n.js), значок «Демо-данные» и кнопка музыки (main.js) -->
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript-note" lang="ru">Для таблиц, графиков и расчётов нужен JavaScript — включите его в браузере. <span lang="en">JavaScript is required for tables, charts and calculations.</span> <span lang="kk">Кестелер мен графиктер үшін JavaScript қажет.</span></p></noscript>
+
+    <section class="hero stage" id="stage" aria-labelledby="h1">
+      <div class="stage-pin">
+        <div class="wrap hero-grid">
+          <div class="hero-main">
+            <p class="kicker" data-i18n="an.h1">Аналитика успеваемости</p>
+            <!-- Заголовок считается из Data (js/main.js, paintHome): числа не вписаны вручную -->
+            <h1 id="h1" aria-live="polite">&nbsp;</h1>
+            <p class="lead" data-i18n="home.lead">Стол куратора: общая картина, проблемные места, карточка студента и рекомендация, что делать дальше.</p>
+            <p><a class="btn" href="analytics.html" data-i18n="home.cta">Разобраться</a></p>
+          </div>
+          <dl class="figures" id="figures"></dl>
+        </div>
+        <p class="scroll-hint" aria-hidden="true" data-i18n="world.scroll">Листайте вниз</p>
+      </div>
+    </section>
+
+    <section class="section" id="afterStage" aria-labelledby="subjH">
+      <div class="wrap video-sec rev">
+        <figure class="hero-video" data-reveal>
+          <div class="video-box">
+            <video controls preload="none" poster="assets/images/video-poster.jpg" playsinline data-i18n-attr="aria-label:gal.video.label" aria-label="Видео с AI-аватаром: как читать панель">
+              <source src="assets/video/avatar-ru.mp4" type="video/mp4">
+              <span data-i18n="gal.video.nosupport">Браузер не поддерживает видео.</span>
+            </video>
+            <div class="avatar-anim" role="img" data-i18n-attr="aria-label:gal.video.stub" aria-label="Заглушка вместо видео">
+              <div><div class="orb"></div></div>
+              <div class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+              <p data-i18n="gal.video.missing">Видео появится здесь.</p>
+            </div>
+          </div>
+          <figcaption data-i18n="home.video.h">Как читать панель</figcaption>
+        </figure>
+        <div class="subjects" data-reveal>
+          <h2 id="subjH" data-i18n="world.subjects">Предметы</h2>
+          <p class="note" data-i18n="world.subjects.note">Размер планеты — средний балл, тёплое свечение — доля студентов в зоне риска. Выберите предмет, чтобы открыть аналитику.</p>
+          <!-- Список строится в js/world.js (paintList); он же — доступная замена 3D-сцене -->
+          <ul class="subject-list" id="subjectList"></ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer" data-i18n="footer">Байжанова Дана, Арстамбек Даниял | Информационно-коммуникационные технологии (ИКТ) | Нархоз | Группа 202610:ICT1214-RUS-1 | © 2026</footer>
+  <!-- Порядок важен: i18n → strings → data → store → agent → chatbot → main -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>window.gsap||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>')</script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script>window.ScrollTrigger||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"><\/script>')</script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script>window.Lenis||document.write('<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"><\/script>')</script>
+  <script src="js/i18n.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/fx.js"></script>
+</body>
+</html>
