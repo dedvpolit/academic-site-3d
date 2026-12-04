@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/persist.js"></script>
+  <script>try{var t=window.Persist?Persist.get("theme"):localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";if(t)document.documentElement.setAttribute("data-theme",t);if(location.protocol!=="file:"&&"PageSwapEvent" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.write('<link rel="stylesheet" href="css/vt.css">');if(sessionStorage.getItem("world.arrive")==="1")document.documentElement.classList.add("is-arriving")}catch(e){}</script>
+  <title>Сценарии — Успеваемость.ai</title>
+  <meta name="description" content="Типовые сценарии куратора и преподавателя с готовыми фильтрами">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-world="constellation">
+  <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="index.html"><bdi data-i18n="logo">Успеваемость</bdi><span>.ai</span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav.menu">Меню</button>
+      <nav id="nav" class="nav" data-i18n-attr="aria-label:nav.label" aria-label="Основное меню">
+        <a href="index.html" data-i18n="nav.home">Главная</a>
+        <a href="analytics.html" data-i18n="nav.analytics">Аналитика</a>
+        <a href="gallery.html" data-i18n="nav.gallery">Сценарии</a>
+        <a href="about.html" data-i18n="nav.about">Методика</a>
+        <a href="contact.html" data-i18n="nav.contact">Контакты</a>
+      </nav>
+      <!-- Сюда скриптами добавляются: переключатель языка (i18n.js), значок «Демо-данные» и кнопка музыки (main.js) -->
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript-note" lang="ru">Для таблиц, графиков и расчётов нужен JavaScript — включите его в браузере. <span lang="en">JavaScript is required for tables, charts and calculations.</span> <span lang="kk">Кестелер мен графиктер үшін JavaScript қажет.</span></p></noscript>
+
+    <!-- Сцена-созвездие: звёзды рисует js/world.js, ссылки-звёзды добавляет js/constellation.js. Без 3D это просто заголовок. -->
+    <section class="const-stage" id="constStage" aria-labelledby="h-sc">
+      <div class="wrap">
+        <h1 id="h-sc" data-i18n="sc.h1">Сценарии</h1>
+        <p class="lead" data-i18n="sc.lead"></p>
+        <p class="const-hint" data-i18n="gal.const.hint">Каждая звезда — сценарий. Наведите, чтобы увидеть название, нажмите, чтобы открыть его в аналитике.</p>
+      </div>
+    </section>
+
+    <section class="section" id="cards">
+      <div class="wrap">
+        <div class="grid scenarios">
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-01.jpg" alt="" data-i18n-attr="alt:sc.1.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.1.t"></h2>
+            <p data-i18n="sc.1.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.1.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?status=risk&ask=1" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?status=risk" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a university professor sitting at a clean wooden desk, looking thoughtfully at a laptop screen with a subtle downward trend chart and a small warning icon, a cup of coffee nearby, warm cream background #F7F3E9, deep navy blue #1D3557 and muted ochre color palette, subtle paper grain texture, clean lines, academic atmosphere, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-02.jpg" alt="" data-i18n-attr="alt:sc.2.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.2.t"></h2>
+            <p data-i18n="sc.2.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.2.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?sem=4&ask=2" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?sem=4" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a focused university student sitting in a cozy library corner, looking at a tablet showing simple progress bars and academic grades, stack of books next to them, warm cream background, deep navy blue and soft beige color palette, subtle paper grain texture, clean modern vector style, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-03.jpg" alt="" data-i18n-attr="alt:sc.3.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.3.t"></h2>
+            <p data-i18n="sc.3.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.3.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?status=risk&ask=3" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?status=risk" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a friendly academic advisor having a supportive conversation with a student across a small round table, open notebook and two mugs, warm welcoming atmosphere, warm cream background, deep navy blue and muted terracotta accents, subtle paper grain texture, clean lines, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-04.jpg" alt="" data-i18n-attr="alt:sc.4.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.4.t"></h2>
+            <p data-i18n="sc.4.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.4.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?subject=%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0&ask=4" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?subject=%D0%9C%D0%B0%D1%82%D0%B5%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a university mathematics lecture hall, a professor standing near a chalkboard with clean geometric shapes, graphs, and abstract mathematical curves, subtle silhouettes of students in the foreground, warm cream background, deep navy blue and slate grey palette, subtle paper grain texture, no readable text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-05.jpg" alt="" data-i18n-attr="alt:sc.5.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.5.t"></h2>
+            <p data-i18n="sc.5.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.5.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?status=ok&ask=5" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?status=ok" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of two university students studying together at a library table surrounded by neat stacks of textbooks, sticky notes, and a desk lamp, calm concentrated mood, warm cream background, deep navy blue and warm sand color palette, subtle paper grain texture, clean editorial art style, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-06.jpg" alt="" data-i18n-attr="alt:sc.6.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.6.t"></h2>
+            <p data-i18n="sc.6.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.6.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?group=%D0%9C%D0%9D-21&ask=6" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?group=%D0%9C%D0%9D-21" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of an abstract academic data visualization showing connected nodes and a smooth rising line graph alongside silhouettes of a small student group, symbolizing collective progress, warm cream background, deep navy blue and muted gold accents, subtle paper grain texture, clean geometric design, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-07.jpg" alt="" data-i18n-attr="alt:sc.7.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.7.t"></h2>
+            <p data-i18n="sc.7.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.7.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?status=top&ask=7" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?status=top" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a neat stack of academic documents with a navy blue ribbon bookmark, a fountain pen, and a subtle minimalist star badge symbolizing excellence, clean desk composition, warm cream background, deep navy blue and soft gold color palette, subtle paper grain texture, editorial vector style, no text</span></p>
+            </details>
+          </div>
+        </article>
+        <article class="scard" data-reveal>
+          <img src="assets/images/ai-08.jpg" alt="" data-i18n-attr="alt:sc.8.t" data-size="1200×800" data-ph loading="lazy">
+          <div class="sbody">
+            <h2 data-i18n="sc.8.t"></h2>
+            <p data-i18n="sc.8.d"></p>
+            <p class="scq"><strong data-i18n="sc.q.h">Вопрос для ИИ:</strong> <span data-i18n="sc.8.q"></span></p>
+            <div class="sact">
+              <a class="btn small" href="analytics.html?subject=%D0%A1%D1%82%D0%B0%D1%82%D0%B8%D1%81%D1%82%D0%B8%D0%BA%D0%B0&ask=8" data-i18n="sc.ask">Спросить ИИ</a>
+              <a class="tlink" href="analytics.html?subject=%D0%A1%D1%82%D0%B0%D1%82%D0%B8%D1%81%D1%82%D0%B8%D0%BA%D0%B0" data-i18n="sc.open">Открыть в аналитике</a>
+            </div>
+            <details class="how"><summary data-i18n="sc.how">Как создано изображение</summary>
+              <p data-i18n="sc.tool">Инструмент: Leonardo AI</p>
+              <p class="prompt"><strong data-i18n="gal.prompt">Промт:</strong> <span lang="en">Minimalist flat editorial illustration of a top-down angled view of a professor's desk with graded papers, a navy blue pen, glasses, and a laptop showing a clean summary checklist, warm cream background, deep navy blue and warm beige color palette, subtle paper grain texture, clean lines, no text</span></p>
+            </details>
+          </div>
+        </article>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-i18n="footer">Байжанова Дана, Арстамбек Даниял | Информационно-коммуникационные технологии (ИКТ) | Нархоз | Группа 202610:ICT1214-RUS-1 | © 2026</footer>
+  <!-- Порядок важен: i18n → strings → data → store → agent → chatbot → main -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>window.gsap||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>')</script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script>window.ScrollTrigger||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"><\/script>')</script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script>window.Lenis||document.write('<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"><\/script>')</script>
+  <script src="js/i18n.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/constellation.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/fx.js"></script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="js/persist.js"></script>
+  <script>try{var t=window.Persist?Persist.get("theme"):localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t="dark";if(t)document.documentElement.setAttribute("data-theme",t);if(location.protocol!=="file:"&&"PageSwapEvent" in window&&!matchMedia("(prefers-reduced-motion: reduce)").matches)document.write('<link rel="stylesheet" href="css/vt.css">');if(sessionStorage.getItem("world.arrive")==="1")document.documentElement.classList.add("is-arriving")}catch(e){}</script>
+  <title>Методика — Успеваемость.ai</title>
+  <meta name="description" content="Как считается риск, шкала оценок, источник данных и AI-компоненты">
+  <link rel="stylesheet" href="css/fonts.css">
+  <link rel="stylesheet" href="css/tokens.css">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/fx.css">
+</head>
+<body data-world="story">
+  <a class="skip" href="#main" data-i18n="skip">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="wrap bar">
+      <a class="logo" href="index.html"><bdi data-i18n="logo">Успеваемость</bdi><span>.ai</span></a>
+      <button class="burger" type="button" aria-expanded="false" aria-controls="nav" data-i18n="nav.menu">Меню</button>
+      <nav id="nav" class="nav" data-i18n-attr="aria-label:nav.label" aria-label="Основное меню">
+        <a href="index.html" data-i18n="nav.home">Главная</a>
+        <a href="analytics.html" data-i18n="nav.analytics">Аналитика</a>
+        <a href="gallery.html" data-i18n="nav.gallery">Сценарии</a>
+        <a href="about.html" data-i18n="nav.about">Методика</a>
+        <a href="contact.html" data-i18n="nav.contact">Контакты</a>
+      </nav>
+      <!-- Сюда скриптами добавляются: переключатель языка (i18n.js), значок «Демо-данные» и кнопка музыки (main.js) -->
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <noscript><p class="noscript-note" lang="ru">Для таблиц, графиков и расчётов нужен JavaScript — включите его в браузере. <span lang="en">JavaScript is required for tables, charts and calculations.</span> <span lang="kk">Кестелер мен графиктер үшін JavaScript қажет.</span></p></noscript>
+
+    <section class="section">
+      <div class="wrap method">
+        <h1 data-i18n="me.h1">Методика</h1>
+        <p class="lead" data-i18n="me.lead"></p>
+
+        <div class="grid g2">
+          <section class="card" aria-labelledby="h-risk" data-step="risk" data-reveal>
+            <h2 id="h-risk" data-i18n="me.risk.h"></h2>
+            <p id="meRisk"></p>
+            <p id="meStatus"></p>
+          </section>
+          <section class="card" aria-labelledby="h-scale" data-step="star" data-reveal>
+            <h2 id="h-scale" data-i18n="me.scale.h"></h2>
+            <div class="tablewrap">
+              <table class="plain narrow">
+                <caption class="sr" data-i18n="me.scale.cap"></caption>
+                <thead><tr><th scope="col" data-i18n="me.scale.l"></th><th scope="col" data-i18n="me.scale.m"></th></tr></thead>
+                <tbody id="scaleBody"></tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+
+
+
+        <section class="card" aria-labelledby="h-ai" data-step="wide" data-reveal>
+          <h2 id="h-ai" data-i18n="me.ai.h"></h2>
+          <div class="tablewrap">
+            <table class="plain">
+              <caption class="sr" data-i18n="about.tech.cap"></caption>
+              <thead><tr><th scope="col" data-i18n="about.th1"></th><th scope="col" data-i18n="about.th2"></th><th scope="col" data-i18n="about.th3"></th></tr></thead>
+              <tbody>
+              <tr><th scope="row" data-i18n="about.r.code"></th><td data-i18n="about.r.code.d"></td><td data-i18n="about.r.code.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.charts"></th><td data-i18n="about.r.charts.d"></td><td data-i18n="about.r.charts.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.xlsx"></th><td data-i18n="about.r.xlsx.d"></td><td data-i18n="about.r.xlsx.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.i18n"></th><td data-i18n="about.r.i18n.d"></td><td data-i18n="about.r.i18n.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.agent"></th><td data-i18n="about.r.agent.d"></td><td data-i18n="about.r.agent.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.bot"></th><td data-i18n="about.r.bot.d"></td><td data-i18n="about.r.bot.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.img"></th><td data-i18n="about.r.img.d"></td><td data-i18n="about.r.img.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.vid"></th><td data-i18n="about.r.vid.d"></td><td data-i18n="about.r.vid.t"></td></tr>
+              <tr><th scope="row" data-i18n="about.r.mus"></th><td data-i18n="about.r.mus.d"></td><td data-i18n="about.r.mus.t"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" data-i18n="footer">Байжанова Дана, Арстамбек Даниял | Информационно-коммуникационные технологии (ИКТ) | Нархоз | Группа 202610:ICT1214-RUS-1 | © 2026</footer>
+  <!-- Порядок важен: i18n → strings → data → store → agent → chatbot → main -->
+  <script src="assets/vendor/three.min.js"></script>
+  <script>window.THREE||document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>')</script>
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>window.gsap||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"><\/script>')</script>
+  <script src="assets/vendor/ScrollTrigger.min.js"></script>
+  <script>window.ScrollTrigger||document.write('<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"><\/script>')</script>
+  <script src="assets/vendor/lenis.min.js"></script>
+  <script>window.Lenis||document.write('<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"><\/script>')</script>
+  <script src="js/i18n.js"></script>
+  <script src="js/strings.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/agent.js"></script>
+  <script src="js/chatbot.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/motion.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/story.js"></script>
+  <script src="js/transitions.js"></script>
+  <script src="js/fx.js"></script>
+</body>
+</html>

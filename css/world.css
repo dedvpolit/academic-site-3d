@@ -1,0 +1,200 @@
+/* =====================================================================
+   world.css — стили 3D-слоя и переходов (Stage 2). Все значения — из css/tokens.css.
+   Без 3D (html.no-world или нет класса has-world) страницы выглядят как в Stage 1.
+   ===================================================================== */
+.world-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0; transition: opacity var(--d4) var(--ease); }
+html:not(.world-ready) .world-canvas { opacity: 0 !important; }
+
+/* ---------- Главная: высокая «сцена», внутри — закреплённый экран; прокрутка = путь камеры ---------- */
+.stage { --p: 0; }
+html.has-world[data-world-mode="hero"] .hero.stage { height: 330vh; height: 330svh; background: none; clip-path: none; overflow: visible; padding: 0; }
+html.has-world[data-world-mode="hero"] .hero.stage::before { display: none; }
+html.has-world[data-world-mode="hero"] .stage-pin { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center; padding-top: 3.5rem; }
+html.has-world[data-world-mode="hero"] .stage-pin::before { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, var(--bg) 0%, transparent 62%); opacity: .55; }
+html.has-world[data-world-mode="hero"] .stage-pin > .hero-grid { display: grid; grid-template-columns: 1fr; grid-template-areas: "stack"; width: min(1180px, 100% - 2rem); position: relative; }
+html.has-world[data-world-mode="hero"] .hero-main, html.has-world[data-world-mode="hero"] .figures { grid-area: stack; }
+html.has-world[data-world-mode="hero"] .hero-main { --k: clamp(0, calc(1 - (var(--p) - .08) * 5), 1); opacity: var(--k); transform: translateY(calc((var(--k) - 1) * 48px)); max-width: 40rem; will-change: opacity, transform; }
+html.has-world[data-world-mode="hero"] .stage[data-phase="b"] .hero-main { visibility: hidden; }
+html.has-world[data-world-mode="hero"] .stage[data-phase="a"] .figures { visibility: hidden; }
+html.has-world[data-world-mode="hero"] .figures { margin: 0; border-top: 0; align-self: center; gap: clamp(1rem, 3vw, 3rem); max-width: min(100%, 46rem); }
+html.has-world[data-world-mode="hero"] .figures > div { --k: 0; opacity: var(--k); transform: translateY(calc((1 - var(--k)) * 32px)); animation: none; border-bottom: 0;
+  border-top: 1px solid var(--accent-line); padding-top: 1rem; }
+html.has-world[data-world-mode="hero"] .figures > div:nth-child(1) { --k: clamp(0, calc((var(--p) - .36) * 8), 1); }
+html.has-world[data-world-mode="hero"] .figures > div:nth-child(2) { --k: clamp(0, calc((var(--p) - .46) * 8), 1); }
+html.has-world[data-world-mode="hero"] .figures > div:nth-child(3) { --k: clamp(0, calc((var(--p) - .56) * 8), 1); }
+html.has-world[data-world-mode="hero"] .figures dd { font-size: clamp(2.4rem, 5.2vw, 4.4rem); }
+html.has-world[data-world-mode="hero"] .figures dt { font-size: var(--fs-m); }
+.scroll-hint { display: none; }
+html.has-world[data-world-mode="hero"] .scroll-hint { display: block; position: absolute; left: 50%; bottom: 1.6rem; translate: -50% 0; margin: 0; font-size: var(--fs-s); color: var(--muted);
+  opacity: clamp(0, calc(1 - var(--p) * 14), 1); }
+html.has-world[data-world-mode="hero"] .scroll-hint::after { content: ""; display: block; width: 1px; height: 2.2rem; margin: .5rem auto 0; background: linear-gradient(var(--accent), transparent); }
+
+/* ---------- Список предметов: интерфейс и запасной вариант без 3D ---------- */
+.video-sec.rev { grid-template-columns: 1.4fr 1fr; }
+.subject-list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: .5rem; }
+.subject-list a { display: grid; grid-template-columns: 2rem 1fr auto 3.2rem; gap: .7rem; align-items: center; padding: .6rem .9rem; border-radius: var(--r-2);
+  background: var(--glass); border: 1px solid var(--glass-border); color: var(--ink); text-decoration: none;
+  -webkit-backdrop-filter: blur(var(--blur)); backdrop-filter: blur(var(--blur)); transition: border-color var(--d1) var(--ease), background-color var(--d1) var(--ease), transform var(--d1) var(--ease); }
+.subject-list a:hover, .subject-list a:focus-visible { border-color: var(--accent); background: var(--accent-soft); transform: translateX(3px); }
+.subject-list .dot { justify-self: center; width: calc(.8rem + var(--s) * .9rem); height: calc(.8rem + var(--s) * .9rem); border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--ink-2), var(--accent) 60%, var(--bg-2)); box-shadow: 0 0 calc(var(--r) * 16px) calc(var(--r) * 3px) var(--hot-soft), 0 0 0 1px var(--accent-line); }
+.subject-list .avg { font: 500 1.25rem var(--font-head); font-variant-numeric: tabular-nums; }
+.subject-list .rk { font-size: var(--fs-xs); color: var(--risk-ink); text-align: right; font-weight: 600; }
+
+/* ---------- Переход: запасной вариант на GSAP (наклонные «лезвия») ---------- */
+.blade { position: fixed; inset: 0; z-index: 400; pointer-events: none; visibility: hidden; }
+.blade.on { visibility: visible; pointer-events: auto; }
+.blade i { position: absolute; inset: 0; --a: -60; --b: -30;
+  clip-path: polygon(calc(var(--a) * 1%) 0, calc(var(--b) * 1%) 0, calc((var(--b) - 24) * 1%) 100%, calc((var(--a) - 24) * 1%) 100%); }
+.blade .b1 { background: var(--accent); }
+.blade .b2 { background: var(--bg); }
+/* пока JS не открыл страницу после перехода — закрываем экран цветом фона (страховка на 2 с) */
+html.is-arriving::after { content: ""; position: fixed; inset: 0; z-index: 399; background: var(--bg); animation: arriveSafety 0s 2s forwards; }
+@keyframes arriveSafety { to { visibility: hidden; } }
+
+/* Переход через CSS view transitions вынесен в css/vt.css (подключается только по http/https в браузерах с PageSwapEvent). */
+
+/* ---------- Lenis (плавная прокрутка) ---------- */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (max-width: 860px) {
+  html.has-world[data-world-mode="hero"] .stage-pin { align-items: flex-end; padding-bottom: 4.5rem; }
+  html.has-world[data-world-mode="hero"] .figures { flex-direction: column; }
+  html.has-world[data-world-mode="hero"] .figures > div { flex-basis: auto; }
+  .video-sec.rev { grid-template-columns: 1fr; }
+  html.has-world[data-world-mode="hero"] .scroll-hint { display: none; }          /* на телефоне текст внизу экрана — подсказка мешала бы кнопке */
+  html.has-world[data-world-mode="hero"] .stage-pin::before { background: linear-gradient(180deg, var(--bg) 0%, transparent 70%); }
+}
+@media (prefers-reduced-motion: reduce) { .world-canvas { transition: none; } }
+
+/* =====================================================================
+   Stage 3 — страница Analytics: читаемость, мини-планета, движение
+   ===================================================================== */
+/* Фоновый мир на страницах с данными еле заметен, а панели плотнее: таблицы и графики всегда читаются */
+html.has-world body[data-world="ambient"] { --glass: rgba(255, 252, 245, .9); }
+:root[data-theme="dark"].has-world body[data-world="ambient"] { --glass: rgba(12, 15, 46, .86); }
+
+/* Виджет «мини-планета» */
+.planet-widget { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; padding-bottom: .8rem; border-bottom: 1px dashed var(--rule); }
+.mp-orb { position: relative; flex: none; width: 96px; height: 96px; border-radius: 50%; overflow: hidden; background: var(--bg-2);
+  box-shadow: 0 0 0 1px var(--accent-line), 0 0 30px var(--accent-soft); }
+.mp-canvas { display: block; width: 100%; height: 100%; }
+.mp-dot { display: none; position: absolute; inset: 50% auto auto 50%; translate: -50% -50%; border-radius: 50%;
+  width: calc(36px + var(--s, .5) * 40px); height: calc(36px + var(--s, .5) * 40px);
+  background: radial-gradient(circle at 35% 30%, var(--ink-2), var(--accent) 60%, var(--bg-2));
+  box-shadow: 0 0 calc(var(--r, 0) * 26px) calc(var(--r, 0) * 6px) var(--hot-soft); }
+.planet-widget:not(.is-3d) .mp-canvas { display: none; } .planet-widget:not(.is-3d) .mp-dot { display: block; }
+.mp-text { min-width: 0; }
+.mp-name { display: block; font: 500 1.35rem/1.2 var(--font-head); letter-spacing: -.01em; margin-bottom: .35rem; overflow-wrap: anywhere; }
+.mp-stats { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin: 0; }
+.mp-stats div { display: flex; flex-direction: column-reverse; }
+.mp-stats dt { font-size: var(--fs-xs); color: var(--muted); }
+.mp-stats dd { margin: 0; font: 500 1.35rem/1.15 var(--font-head); font-variant-numeric: tabular-nums; }
+.mp-stats div:last-child dd { color: var(--risk-ink); }
+
+/* Каскад строк таблицы: только при первом показе, смене страницы или сортировки (класс .cascade ставит analytics.js) */
+@keyframes rowIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+tbody.cascade tr { animation: rowIn var(--d3) var(--ease) backwards; }
+tbody.cascade tr:nth-child(2) { animation-delay: 35ms; }
+tbody.cascade tr:nth-child(3) { animation-delay: 70ms; }
+tbody.cascade tr:nth-child(4) { animation-delay: 105ms; }
+tbody.cascade tr:nth-child(5) { animation-delay: 140ms; }
+tbody.cascade tr:nth-child(6) { animation-delay: 175ms; }
+tbody.cascade tr:nth-child(7) { animation-delay: 210ms; }
+tbody.cascade tr:nth-child(8) { animation-delay: 245ms; }
+tbody.cascade tr:nth-child(9) { animation-delay: 280ms; }
+tbody.cascade tr:nth-child(10) { animation-delay: 315ms; }
+tbody.cascade tr:nth-child(11) { animation-delay: 350ms; }
+tbody.cascade tr:nth-child(12) { animation-delay: 385ms; }
+
+/* Появление карточек при прокрутке (js/motion.js: атрибут data-reveal; без JS или при reduced-motion блоки видны сразу) */
+[data-reveal] { transition: opacity var(--d3) var(--ease), transform var(--d3) var(--ease), background-color var(--d2) var(--ease), border-color var(--d2) var(--ease), box-shadow var(--d2) var(--ease); transition-delay: calc(var(--rd, 0) * 60ms); }
+html.js-reveal [data-reveal]:not(.is-in) { opacity: 0; transform: translateY(22px); }
+@media (prefers-reduced-motion: reduce) { html.js-reveal [data-reveal]:not(.is-in) { opacity: 1; transform: none; } }
+
+/* =====================================================================
+   Stage 4 — галерея (созвездие), «Методика» (путешествие камеры), «Контакты» (спокойная сцена)
+   ===================================================================== */
+/* ---------- Галерея ---------- */
+.const-stage { position: relative; padding: clamp(2rem, 6vw, 4rem) 0 2rem; }
+.const-stage h1 { font-size: var(--fs-display); line-height: 1.06; letter-spacing: -.025em; max-width: 14ch; }
+.const-hint { display: none; max-width: 28rem; margin: 1rem 0 0; color: var(--muted); font-size: var(--fs-s); }
+html.has-world[data-world-mode="constellation"] .const-stage { min-height: calc(100vh - 4.5rem); min-height: calc(100svh - 4.5rem); display: flex; align-items: center; }
+html.has-world[data-world-mode="constellation"] .const-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, var(--bg) 0%, transparent 55%); opacity: .6; }
+html.has-world[data-world-mode="constellation"] .const-stage .wrap { position: relative; }
+html.has-world[data-world-mode="constellation"] .const-hint { display: block; }
+.const-field { position: fixed; inset: 0; z-index: 6; pointer-events: none; opacity: calc(1 - var(--cp, 0) * 1.7); transition: visibility 0s linear var(--d2); }
+.const-field.is-away { visibility: hidden; }
+.const-node { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; display: grid; place-items: center; pointer-events: auto;
+  border-radius: 50%; color: var(--ink); text-decoration: none; will-change: transform; }
+.const-node .n { font: 600 .7rem/1 var(--font-body); font-variant-numeric: tabular-nums; opacity: .0; transition: opacity var(--d1) var(--ease); }
+.const-node:hover .n, .const-node:focus-visible .n, .const-node.is-open .n { opacity: 1; }
+.const-node.is-risk .n { color: var(--risk-ink); }
+.const-node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.const-node .lbl { position: absolute; left: 36px; top: 50%; translate: 0 -50%; width: max-content; max-width: min(15rem, calc(100vw - 4rem)); padding: .35rem .8rem; border-radius: var(--r-pill);
+  background: var(--glass-strong); border: 1px solid var(--glass-border); box-shadow: var(--shadow); font-size: var(--fs-s); line-height: 1.25; font-weight: 500;
+  opacity: 0; transform: translateX(-6px); pointer-events: none; transition: opacity var(--d1) var(--ease), transform var(--d2) var(--ease); }
+.const-node.is-left .lbl { left: auto; right: 36px; transform: translateX(6px); }
+.const-node:hover .lbl, .const-node:focus-visible .lbl, .const-node.is-open .lbl { opacity: 1; transform: none; }
+.const-node.is-risk .lbl { border-color: var(--hot-soft); }
+
+/* ---------- Методика: шаги-«главы» + путешествие камеры ---------- */
+.method { counter-reset: step; }
+.method [data-step]::before { counter-increment: step; content: counter(step, decimal-leading-zero); display: block; margin-bottom: .5rem;
+  font: 600 var(--fs-s)/1 var(--font-body); letter-spacing: .06em; color: var(--accent); }
+.method [data-step].is-active { border-color: var(--accent-line); box-shadow: 0 0 0 1px var(--accent-line), var(--shadow); }
+html.has-world[data-world-mode="story"] .method .grid.g2 { display: block; }
+html.has-world[data-world-mode="story"] .method [data-step] { margin-top: 0; margin-bottom: 0; max-width: 38rem; margin-block: clamp(5rem, 22vh, 12rem); }
+html.has-world[data-world-mode="story"] .method [data-step="star"] { margin-left: auto; }
+html.has-world[data-world-mode="story"] .method [data-step="wide"] { max-width: none; margin-bottom: 4rem; }
+html.has-world[data-world-mode="story"] .method > .lead { margin-bottom: 0; }
+html.has-world body[data-world="story"] { --glass: rgba(255, 252, 245, .88); }
+:root[data-theme="dark"].has-world body[data-world="story"] { --glass: rgba(12, 15, 46, .8); }
+
+/* ---------- Контакты: спокойная сцена, форма на стекле ---------- */
+html.has-world body[data-world="calm"] { --glass: rgba(255, 252, 245, .84); }
+:root[data-theme="dark"].has-world body[data-world="calm"] { --glass: rgba(12, 15, 46, .74); }
+
+@media (max-width: 860px) {
+  html.has-world[data-world-mode="constellation"] .const-stage { align-items: flex-start; }
+  html.has-world[data-world-mode="constellation"] .const-stage::before { background: linear-gradient(180deg, var(--bg) 0%, transparent 70%); }
+  html.has-world[data-world-mode="story"] .method [data-step], html.has-world[data-world-mode="story"] .method [data-step="star"] { max-width: none; margin-left: 0; margin-block: 4rem; }
+  .const-node .n { opacity: .9; }
+}
+
+/* ---------- Галерея: карточка сценария рядом со звездой + «Назад» ---------- */
+.const-stage.is-focus > .wrap { opacity: 0; pointer-events: none; }
+.const-stage > .wrap { transition: opacity var(--d3) var(--ease); }
+.const-card { position: fixed; left: 0; top: 0; z-index: 8; width: min(26rem, calc(100vw - 2rem)); max-height: calc(100vh - 6rem); max-height: calc(100svh - 6rem);
+  overflow-y: auto; overscroll-behavior: contain; opacity: 0; pointer-events: none; will-change: transform; transition: opacity var(--d2) var(--ease); }
+.const-card.is-in { opacity: 1; pointer-events: auto; }
+.const-card:focus { outline: none; }
+.const-back { margin-bottom: .6rem; }
+.const-card .scard { background: var(--glass-strong); }
+.const-card .scard:hover { transform: none; }
+.const-card.is-in .scard { animation: fadeUp var(--d3) var(--ease) both; }
+.const-card .scard img, .const-card .ph { aspect-ratio: 16 / 8; }
+.const-node.is-open .lbl { opacity: 0; }
+@media (max-width: 760px) {
+  .const-card { left: .5rem; right: .5rem; top: auto; bottom: .5rem; width: auto; max-height: 60vh; max-height: 60svh; transform: none !important; }
+}
+
+/* ---------- Перетаскивание планет (js/world.js → CONFIG.drag) ---------- */
+html.world-grab, html.world-grab body { cursor: grab; }
+html.world-dragging, html.world-dragging * { cursor: grabbing !important; -webkit-user-select: none; user-select: none; }
+
+/* ---------- Сбой 3D во время работы (html.no-world): прячем то, что жило только в сцене ---------- */
+html.no-world .const-field, html.no-world .const-card { display: none !important; }
+html.no-world .planet-widget .mp-canvas { display: none; } html.no-world .planet-widget .mp-dot { display: block; }
+
+/* ---------- Отладочная панель ?perf=1 ---------- */
+.world-hud { position: fixed; right: .6rem; bottom: .6rem; z-index: 600; margin: 0; padding: .5rem .7rem; pointer-events: none;
+  font: 500 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #e8ecff; background: rgba(7, 8, 22, .82); border-radius: 6px; white-space: pre; }
+
+/* Читаемость поверх сцены: мягкий ореол цвета фона вокруг букв главной — планета за заголовком не «съедает» контраст */
+html.has-world[data-world-mode="hero"] .hero-main :is(h1, .lead, .kicker), html.has-world[data-world-mode="hero"] .figures :is(dd, dt) {
+  text-shadow: 0 0 2px var(--bg), 0 0 10px var(--bg), 0 0 24px var(--bg); }

@@ -1,0 +1,68 @@
+/* =====================================================================
+   tokens.css — дизайн-система «Observatory» (атлас + ночное небо).
+   Правило цвета: 90% нейтралей + ОДИН акцент (ультрамарин). Тёплый цвет (--hot) — ТОЛЬКО риск и тревоги.
+   Статусы (risk / ok / good / top) — это оттенки тех же двух цветов, а не «радуга»:
+     risk = --hot, ok = светлый тон --hot, good = светлый тон --accent, top = --accent.
+   Значения статусов записаны обычными hex (не color-mix): их читает Chart.js через getComputedStyle.
+   Старые имена (--paper, --card, --field …) сохранены: на них опираются js/analytics.js и стили страниц.
+   ===================================================================== */
+:root {
+  /* ----- Светлая тема «бумага» ----- */
+  --bg: #f6f1e6;  --paper: #f6f1e6;                 /* --paper: старое имя фона, его читает analytics.js (граница секторов) */
+  --bg-2: #ebe6f3;                 /* слоновая кость + холодная лаванда для переходов */
+  --ink: #141a33; --ink-2: #323a5c; --muted: #5d6384;
+  --accent: #2b3fd8; --accent-ink: #ffffff; --accent-soft: rgba(43,63,216,.10); --accent-line: rgba(43,63,216,.45);
+  --hot: #cf4a2c;    --hot-soft: rgba(207,74,44,.12);
+  --rule: #d8d1c0;
+
+  /* Статусы: тона двух оттенков */
+  --risk: #cf4a2c; --ok: #e6ab98; --good: #a1a6e0; --top: #2b3fd8;
+  --risk-bg: rgba(207,74,44,.14); --ok-bg: rgba(207,74,44,.07); --good-bg: rgba(43,63,216,.07); --top-bg: rgba(43,63,216,.14);
+  --risk-ink: #a3321a; --ok-ink: #8f3b27; --good-ink: #2433b8;
+
+  /* Поверхности */
+  --card: #fbf8ef;                                  /* сплошной «бумажный» цвет: закреплённый столбец, карточка студента */
+  --glass: rgba(255,252,245,.74); --glass-strong: rgba(255,252,245,.94); --glass-border: rgba(20,26,51,.12);
+  --field: #fffdf8; --input-line: #7d85a8;
+  --hover: #eceaf3; --risk-row: #f8eadf; --bubble: #ebe8f0; --track: #e3dece; --ph: #e9e4d6; --ph-line: #a39a80;
+  --muted-bar: #b3b8cf; --empty-slice: #dcdbe6; --video-bg: #141a33; --scrim: rgba(20,26,51,.45);
+  --orbit: rgba(43,63,216,.16); --band: rgba(43,63,216,.045);
+  --hl: var(--accent);                              /* устар.: раньше «маркер», теперь акцент */
+
+  /* Один радиус-шкала, одно размытие стекла, одна тень, одно сглаживание, одна шкала времени */
+  --r-1: 6px; --r-2: 14px; --r-3: 24px; --r-pill: 999px;
+  --blur: 14px;
+  --shadow: 0 1px 2px rgba(20,26,51,.06), 0 10px 28px rgba(20,26,51,.09);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --d1: 150ms; --d2: 300ms; --d3: 600ms; --d4: 1200ms;
+
+  /* Типографика: две гарнитуры, обе с кириллицей и казахскими буквами */
+  --font-head: "Literata", Georgia, "Times New Roman", serif;
+  --font-body: "Onest", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fs-xs: .78rem; --fs-s: .875rem; --fs-m: 1rem; --fs-l: 1.25rem;
+  --fs-xl: clamp(1.6rem, 3.2vw, 2.25rem);          /* h1 внутренних страниц */
+  --fs-display: clamp(2rem, 4.4vw, 3.3rem);        /* hero (заголовок собирается из данных и бывает длинным) */
+  color-scheme: light;
+}
+
+/* ----- Тёмная тема «ночное небо» (атрибут data-theme="dark" на <html>, кнопка в шапке — js/main.js) ----- */
+:root[data-theme="dark"] {
+  --bg: #070816; --paper: #070816; --bg-2: #12164a;
+  --ink: #eef0ff; --ink-2: #cfd3f5; --muted: #a3a9d6;
+  --accent: #93a3ff; --accent-ink: #070816; --accent-soft: rgba(147,163,255,.14); --accent-line: rgba(147,163,255,.5);
+  --hot: #ff8a66;    --hot-soft: rgba(255,138,102,.16);
+  --rule: rgba(147,163,255,.18);
+
+  --risk: #ff8a66; --ok: #9c5646; --good: #5b65a2; --top: #93a3ff;
+  --risk-bg: rgba(255,138,102,.16); --ok-bg: rgba(255,138,102,.08); --good-bg: rgba(147,163,255,.09); --top-bg: rgba(147,163,255,.17);
+  --risk-ink: #ffab8f; --ok-ink: #f3b9a5; --good-ink: #b9c4ff;
+
+  --card: #0d1030;
+  --glass: rgba(16,20,56,.66); --glass-strong: rgba(11,14,42,.94); --glass-border: rgba(147,163,255,.16);
+  --field: #0a0d28; --input-line: #5d66a8;
+  --hover: #1a1f4f; --risk-row: #2b2036; --bubble: #1b2050; --track: #1c2150; --ph: #12163f; --ph-line: #4a5290;
+  --muted-bar: #3a4070; --empty-slice: #232857; --video-bg: #04050f; --scrim: rgba(2,3,12,.66);
+  --orbit: rgba(147,163,255,.20); --band: rgba(147,163,255,.05);
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45);
+  color-scheme: dark;
+}

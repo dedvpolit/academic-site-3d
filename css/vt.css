@@ -1,0 +1,8 @@
+/* vt.css — CSS cross-document view transitions: новая страница проявляется диагональным срезом. Подключается из <head> скриптом только по http/https. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: vtOut var(--d3) var(--ease) both; }
+  ::view-transition-new(root) { animation: vtIn var(--d3) var(--ease) both; }
+  @keyframes vtIn { from { clip-path: polygon(0 0, 0 0, -24% 100%, 0 100%); } to { clip-path: polygon(0 0, 124% 0, 100% 100%, 0 100%); } }
+  @keyframes vtOut { to { opacity: .35; transform: scale(1.025); } }
+}
