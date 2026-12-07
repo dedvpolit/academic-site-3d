@@ -425,11 +425,17 @@
     if (follow) {
       const p = follow.planet.base;                      // камера следит за орбитой, а не за оттянутой планетой
       vA.copy(p).normalize();                              // направление от звезды к планете
+      if (follow.orbit) {                                  // «облёт»: камера медленно кружит вокруг планеты, пока та идёт по орбите
+        const c = Math.cos(follow.ang), s = Math.sin(follow.ang), x = vA.x, z = vA.z;
+        vA.x = x * c - z * s; vA.z = x * s + z * c;
+      }
       const d = follow.planet.r * follow.dist;
       vPos.copy(p).addScaledVector(vA, -d); vPos.y += follow.planet.r * 1.1;
       vB.set(-vA.z, 0, vA.x); vPos.addScaledVector(vB, follow.planet.r * .9);   // чуть сбоку: видна дуга терминатора
       vTgt.copy(p);
-      if (modeName === 'story' && camera.aspect > 1.2) vTgt.addScaledVector(vB, -follow.planet.r * 1.9);   // «Методика»: планета справа от текстовой карточки
+      if (follow.frame) {                                  // клик по планете: на широком экране планета слева от карточки, на узком — над нижней панелью
+        if (camera.aspect > 1) vTgt.addScaledVector(vB, follow.planet.r * 1.5); else vTgt.y -= follow.planet.r * 1.25;
+      } else if (modeName === 'story' && camera.aspect > 1.2) vTgt.addScaledVector(vB, -follow.planet.r * 1.9);   // «Методика»: планета справа от текстовой карточки
       return;
     }
     if (staticPose) { vPos.copy(staticPose.pos); vTgt.copy(staticPose.look); return; }
@@ -476,6 +482,26 @@
     startBlend(dur, 'power3.inOut');
     return new Promise(res => { if (window.gsap) gsap.delayedCall(dur, res); else res(); });
   };
+  // Клик по планете: камера подлетает к ней и кружит вокруг, пока планета идёт по орбите.
+  // W.unfocus() возвращает ту позу камеры, что была до клика (главная — сцену прокрутки, «Методика» — свой шаг).
+  let pfocus = null;
+  W.focusPlanet = function (subject) {
+    if (!W.ready) return false;
+    const pl = planetBy(subject); if (!pl) return false;
+    if (!pfocus) pfocus = { follow, staticPose };
+    const same = follow && follow.planet === pl && follow.orbit;
+    follow = { planet: pl, dist: 4.6, orbit: true, frame: true, ang: same ? follow.ang : 0 }; staticPose = null;
+    root.classList.add('world-focus');
+    if (!same) startBlend(1.5, 'power3.inOut');
+    return true;
+  };
+  W.unfocus = function () {
+    if (!pfocus) return;
+    follow = pfocus.follow; staticPose = pfocus.staticPose; pfocus = null;
+    root.classList.remove('world-focus');
+    if (W.ready) startBlend(1.3, 'power3.inOut');
+  };
+  W.focused = () => !!pfocus;
   W.release = function () { if (!follow && !staticPose) return; follow = null; staticPose = null; startBlend(1.0); };
 
   W.setFocus = function (subject) {
@@ -513,7 +539,7 @@
     if (!CONFIG.modes[m]) m = 'ambient';
     if (m === modeName && started) return;
     modeName = m; modeCfg = CONFIG.modes[m]; W.mode = m; root.setAttribute('data-world-mode', m);
-    follow = null; staticPose = null; applyModeVisibility();
+    follow = null; staticPose = null; pfocus = null; root.classList.remove('world-focus'); applyModeVisibility();
     if (started) startBlend(1.2);
     W.setIntensity(modeCfg.intensity); applySize(); applyTier();
   };
@@ -700,7 +726,8 @@
   /* ---------------------------- перетаскивание планет ----------------------------
      Планету можно схватить там, где под указателем «пустое» место страницы (нет текста, ссылок, полей, стеклянных
      панелей). Пока её держат — она идёт за указателем (дальше CONFIG.drag.reach — с «резинкой»); после отпускания
-     затухающая пружина возвращает её в своё место на орбите, сохраняя скорость броска. Клик ничего не делает.
+     затухающая пружина возвращает её в своё место на орбите, сохраняя скорость броска. Короткий клик без сдвига —
+     событие world:planet (карточка случайного предмета, js/planetcard.js).
      Чисто декоративно: никаких данных через перетаскивание не показывается, поэтому отдельной клавиатурной версии нет. */
   const drag = { p: null, id: null, x: 0, y: 0, lx: 0, hover: -1, hx: 0, hy: 0, hEl: null, need: false, touch: false };
   let passCache = new WeakMap(), tether = null, tetherMat = null;
@@ -741,6 +768,7 @@
     if (!passes(e.target)) return;
     const p = pick(e.clientX, e.clientY); if (!p) return;
     drag.p = p; drag.id = e.pointerId; drag.x = drag.lx = e.clientX; drag.y = e.clientY; drag.touch = e.pointerType === 'touch';
+    drag.sx = e.clientX; drag.sy = e.clientY; drag.st = performance.now();
     drag.gr.copy(camera.position).addScaledVector(drag.rd, drag.t).sub(p.group.position);   // точка захвата относительно центра планеты
     drag.des.copy(p.off); p.vel.set(0, 0, 0);
     root.classList.add('world-dragging');
@@ -749,7 +777,11 @@
   function dragEnd(e) {
     if (!drag.p || (e && e.pointerId != null && e.pointerId !== drag.id)) return;
     const v = drag.p.vel, L = v.length(), M = 40; if (L > M) v.multiplyScalar(M / L);      // бросок, но без «улёта»
+    const clicked = e && e.type === 'pointerup' && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6 && performance.now() - drag.st < 450;
+    const subj = drag.p.subject;
     drag.p = null; drag.id = null; root.classList.remove('world-dragging');
+    // короткое нажатие без сдвига — «клик по планете»: карточку показывает js/planetcard.js
+    if (clicked) try { window.dispatchEvent(new CustomEvent('world:planet', { detail: { x: e.clientX, y: e.clientY, subject: subj } })); } catch (er) { /* старый браузер */ }
   }
   function dragFrame() {                    // каждый кадр: куда тянуть планету / что под мышью
     const p = drag.p;
@@ -825,6 +857,12 @@
     window.addEventListener('scroll', () => { if (drag.hEl) drag.need = true; }, { passive: true });
     window.addEventListener('theme:changed', () => { passCache = new WeakMap(); });
   }
+  // цвета планеты предмета в текущей теме (для карточки предмета): ['#rrggbb' ×3]
+  W.planetColors = function (subject) {
+    const i = planets.findIndex(p => p.subject === subject); if (i < 0) return null;
+    const c = dark ? CONFIG.planets[i % CONFIG.planets.length].c : CONFIG.planetsLight[i % CONFIG.planetsLight.length];
+    return c.slice();
+  };
   // для проверок: экранные координаты и смещение планет
   W.debugPlanets = function () {
     if (!W.ready) return [];
@@ -902,6 +940,7 @@
     if (students.visible) { const pl = planetBy(focusSubject); if (pl) students.material.uniforms.uCenter.value.copy(pl.group.position); }
     mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
     heroPs += (heroP - heroPs) * (1 - Math.exp(-dt * 6));
+    if (follow && follow.orbit) follow.ang += dt * .16;
     desiredPose();
     const k = blend.k;
     camera.position.lerpVectors(bFromP, vPos, k); curTgt.lerpVectors(bFromT, vTgt, k);
@@ -984,7 +1023,7 @@
     const wasReady = W.ready;
     root.classList.remove('has-world', 'world-ready', 'world-grab', 'world-dragging'); root.classList.add('no-world'); root.setAttribute('data-world-off', reason);
     root.removeAttribute('data-world-mode');
-    W.ready = false; W.mode = null; W.off = reason; started = false; drag.p = null;
+    W.ready = false; W.mode = null; W.off = reason; started = false; drag.p = null; root.classList.remove('world-focus');
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     if (hud && hud.parentNode) hud.parentNode.removeChild(hud);
