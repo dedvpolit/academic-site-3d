@@ -49,7 +49,7 @@
       follow: 22,                           // как плотно планета идёт за курсором
       grabScale: 1.1,                       // планета чуть «вспухает», пока её держат
       spin: .012,                           // докрутка планеты при горизонтальном движении
-      tether: .5                            // яркость нити от орбиты к планете (0 — выключить)
+      tether: 0                             // нить от орбиты к оттянутой планете: 0 — выключена (по просьбе), >0 — яркость
     },                             // ниже этого значения (за первые секунды) переходим на уровень проще
     // Палитры планет: холодные нейтрали и оттенки акцента; тёплый цвет в планетах бывает ТОЛЬКО как риск
     planets: [
@@ -61,16 +61,16 @@
       { type: 1, c: ['#1a2a9a', '#2b3fd8', '#93a3ff'], ring: true },
       { type: 0, c: ['#5a5890', '#9d99d6', '#ebe9ff'], ring: false }
     ],
-    // Светлая тема «атлас»: те же оттенки акцента, но средние и светлые — планета читается на бумаге,
-    // ночная сторона светлая и прорисована штриховкой (как гравюра), а не чёрным пятном
+    // Светлая тема: разноцветные планеты в палитре иллюстраций сценариев (терракота, горчица, сланцево-бирюзовый,
+    // кирпичный, тёмно-синий, шалфей, песок). Ночная сторона сохраняет цвет и прорисована штриховкой, как гравюра.
     planetsLight: [
-      ['#6f63c9', '#9d8ff0', '#e4ddff'],
-      ['#4a5bd6', '#8ea0ff', '#e6eaff'],
-      ['#5d6aa8', '#8f9ad6', '#d6dcf7'],
-      ['#7a5fd6', '#b79cff', '#efe8ff'],
-      ['#3945c9', '#6f7cf0', '#c3caff'],
-      ['#2b3fd8', '#6a7cff', '#cdd5ff'],
-      ['#7b78b8', '#a9a6e0', '#ecebff']
+      ['#8f3a1c', '#d9703a', '#f6c79b'],   // терракота
+      ['#8a5d08', '#d9a334', '#f7e0a3'],   // горчица (с кольцами)
+      ['#1a2e3b', '#3d6373', '#a9c6cb'],   // сланцево-бирюзовый
+      ['#7a2019', '#c4523f', '#f2b8a8'],   // кирпичный
+      ['#1f3a6e', '#4f6fa8', '#c6d4ee'],   // тёмно-синий
+      ['#2c5a35', '#5f9a68', '#d0e6c8'],   // шалфей (с кольцами)
+      ['#6e5a40', '#b39b75', '#efe2c6']    // песок
     ]
   };
 
@@ -230,10 +230,11 @@
       starA: [.35, .42, 1.0], starB: [.85, .88, 1.0], nebA: [.05, .035, .16], nebB: [.02, .05, .17], stud: [.72, .78, 1.0],
       nebK: 1, nightMix: 0, hatch: CONFIG.hatch, starScale: 1, starAlpha: 1, constCore: [.88, .92, 1], constLine: 0x93a3ff, lineK: 1
     } : {
-      clear: 0xf6f1e6, star: [.17, .25, .85], warm: [.55, .36, .85], additive: false, night: [.80, .82, .96],
-      atmo: [.17, .25, .85], hot: [.81, .29, .17], halo: [.36, .44, .95], haloA: .3, orbit: 0x2b3fd8, orbitA: .3,
-      starA: [.17, .25, .85], starB: [.45, .52, 1.0], nebA: [.80, .78, .96], nebB: [.76, .84, 1.0], stud: [.17, .25, .85],
-      nebK: .9, nightMix: .62, hatch: .55, starScale: 1.75, starAlpha: 1, constCore: [.10, .16, .62], constLine: 0x2b3fd8, lineK: 2.6
+      // цвета исходного проекта и иллюстраций: бумага, тёмно-синие чернила, тёплое «солнце», риск — красный
+      clear: 0xf8f4e9, star: [.12, .23, .43], warm: [.85, .45, .12], additive: false, night: [.93, .88, .78],
+      atmo: [.12, .23, .43], hot: [.71, .14, .09], halo: [.95, .60, .25], haloA: .35, orbit: 0x1f3a6e, orbitA: .3,
+      starA: [.88, .42, .10], starB: [1.0, .82, .45], nebA: [.99, .86, .68], nebB: [.78, .87, .88], stud: [.12, .23, .43],
+      nebK: .9, nightMix: .62, hatch: .55, starScale: 1.75, starAlpha: 1, constCore: [.12, .23, .43], constLine: 0x1f3a6e, lineK: 2.6
     };
   }
 
@@ -258,6 +259,7 @@
     planets.forEach((p, i) => {                            // цвета планет: своя палитра для каждой темы
       const c = dark ? CONFIG.planets[i % CONFIG.planets.length].c : CONFIG.planetsLight[i % CONFIG.planetsLight.length];
       [p.u.uCol0, p.u.uCol1, p.u.uCol2].forEach((u, k) => { const x = new THREE_.Color(c[k]); u.value.set(x.r, x.g, x.b); });
+      p.shell.material.uniforms.uAlpha.value = dark ? 1.15 : .45;   // светлая тема: тонкий ободок вместо серого кольца
     });
     [stars.material, starHalo.material, starHalo2.material].forEach(m => { m.blending = blend; m.needsUpdate = true; });
     planets.forEach(p => { p.shell.material.blending = blend; p.shell.material.needsUpdate = true; p.glow.material.blending = blend; p.glow.material.needsUpdate = true; });
@@ -564,8 +566,10 @@
     constBase = P.additive ? .6 : .45;
     constEdgeScale = P.lineK;
     if (!dotTex) dotTex = makeDotTexture();
-    constNodes.forEach(n => {
-      const cc = n.risk ? P.hot : P.constCore, hc = n.risk ? P.hot : P.halo;
+    // светлая тема: звёзды разных «холодных» цветов из палитры карточек; тёплый (красный) — только риск
+    const LIGHT_CONST = [[.12, .23, .43], [.24, .39, .45], [.23, .47, .27], [.31, .44, .66]];
+    constNodes.forEach((n, i) => {
+      const cc = n.risk ? P.hot : (dark ? P.constCore : LIGHT_CONST[i % LIGHT_CONST.length]), hc = n.risk ? P.hot : (dark ? P.halo : cc);
       n.core.material.map = dark ? glowTex : dotTex;       // светлая тема: чёткая точка вместо размытого свечения
       n.core.material.color.setRGB(cc[0], cc[1], cc[2]); n.halo.material.color.setRGB(hc[0], hc[1], hc[2]);
       n.core.material.blending = n.halo.material.blending = bl; n.core.material.needsUpdate = n.halo.material.needsUpdate = true;
