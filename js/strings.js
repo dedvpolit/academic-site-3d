@@ -404,9 +404,9 @@ kk: { 'gal.const.hint': 'Әр жұлдыз — бір сценарий. Сцен
 /* ---- Карточка случайного предмета по клику на планету (js/planetcard.js) ---- */
 I18n.extend({
 ru: { 'pc.avg': 'Средний балл', 'pc.students': 'Студентов', 'pc.risk': 'В зоне риска', 'pc.best': 'Лучшая группа',
-      'pc.open': 'Открыть в аналитике', 'pc.again': 'Ещё случайный' },
+      'pc.open': 'Открыть в аналитике', 'pc.again': 'Следующее' },
 en: { 'pc.avg': 'Average score', 'pc.students': 'Students', 'pc.risk': 'At risk', 'pc.best': 'Best group',
       'pc.open': 'Open in Analytics', 'pc.again': 'Another one' },
 kk: { 'pc.avg': 'Орташа балл', 'pc.students': 'Студенттер', 'pc.risk': 'Қауіп аймағында', 'pc.best': 'Үздік топ',
-      'pc.open': 'Талдауда ашу', 'pc.again': 'Тағы біреуі' }
+      'pc.open': 'Талдауда ашу', 'pc.again': 'Келесі' }
 });
