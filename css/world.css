@@ -75,7 +75,7 @@ html.lenis, html.lenis body { height: auto; }
    Stage 3 — страница Analytics: читаемость, мини-планета, движение
    ===================================================================== */
 /* Фоновый мир на страницах с данными еле заметен, а панели плотнее: таблицы и графики всегда читаются */
-html.has-world body[data-world="ambient"] { --glass: rgba(255, 252, 245, .9); }
+html.has-world body[data-world="ambient"] { --glass: rgba(255, 253, 247, .9); }
 :root[data-theme="dark"].has-world body[data-world="ambient"] { --glass: rgba(12, 15, 46, .86); }
 
 /* Виджет «мини-планета» */
@@ -152,11 +152,11 @@ html.has-world[data-world-mode="story"] .method [data-step] { margin-top: 0; mar
 html.has-world[data-world-mode="story"] .method [data-step="star"] { margin-left: auto; }
 html.has-world[data-world-mode="story"] .method [data-step="wide"] { max-width: none; margin-bottom: 4rem; }
 html.has-world[data-world-mode="story"] .method > .lead { margin-bottom: 0; }
-html.has-world body[data-world="story"] { --glass: rgba(255, 252, 245, .88); }
+html.has-world body[data-world="story"] { --glass: rgba(255, 253, 247, .88); }
 :root[data-theme="dark"].has-world body[data-world="story"] { --glass: rgba(12, 15, 46, .8); }
 
 /* ---------- Контакты: спокойная сцена, форма на стекле ---------- */
-html.has-world body[data-world="calm"] { --glass: rgba(255, 252, 245, .84); }
+html.has-world body[data-world="calm"] { --glass: rgba(255, 253, 247, .84); }
 :root[data-theme="dark"].has-world body[data-world="calm"] { --glass: rgba(12, 15, 46, .74); }
 
 @media (max-width: 860px) {
