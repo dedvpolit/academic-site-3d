@@ -400,3 +400,13 @@ ru: { 'gal.const.hint': 'Каждая звезда — сценарий. Наж�
 en: { 'gal.const.hint': 'Each star is a scenario. Click a star to open its scenario card. Warm stars are about the risk zone.', 'gal.const.label': 'Scenario constellation', 'gal.back': 'Back' },
 kk: { 'gal.const.hint': 'Әр жұлдыз — бір сценарий. Сценарий карточкасын ашу үшін жұлдызды басыңыз. Жылы жұлдыздар қауіп аймағы туралы.', 'gal.const.label': 'Сценарийлер шоқжұлдызы', 'gal.back': 'Артқа' }
 });
+
+/* ---- Карточка случайного предмета по клику на планету (js/planetcard.js) ---- */
+I18n.extend({
+ru: { 'pc.avg': 'Средний балл', 'pc.students': 'Студентов', 'pc.risk': 'В зоне риска', 'pc.best': 'Лучшая группа',
+      'pc.open': 'Открыть в аналитике', 'pc.again': 'Ещё случайный' },
+en: { 'pc.avg': 'Average score', 'pc.students': 'Students', 'pc.risk': 'At risk', 'pc.best': 'Best group',
+      'pc.open': 'Open in Analytics', 'pc.again': 'Another one' },
+kk: { 'pc.avg': 'Орташа балл', 'pc.students': 'Студенттер', 'pc.risk': 'Қауіп аймағында', 'pc.best': 'Үздік топ',
+      'pc.open': 'Талдауда ашу', 'pc.again': 'Тағы біреуі' }
+});
