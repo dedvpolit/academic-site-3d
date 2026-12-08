@@ -404,9 +404,22 @@ kk: { 'gal.const.hint': 'Әр жұлдыз — бір сценарий. Сцен
 /* ---- Карточка случайного предмета по клику на планету (js/planetcard.js) ---- */
 I18n.extend({
 ru: { 'pc.avg': 'Средний балл', 'pc.students': 'Студентов', 'pc.risk': 'В зоне риска', 'pc.best': 'Лучшая группа',
-      'pc.open': 'Открыть в аналитике', 'pc.again': 'Следующее' },
+      'pc.open': 'Открыть в аналитике', 'pc.again': 'Ещё случайный' },
 en: { 'pc.avg': 'Average score', 'pc.students': 'Students', 'pc.risk': 'At risk', 'pc.best': 'Best group',
       'pc.open': 'Open in Analytics', 'pc.again': 'Another one' },
 kk: { 'pc.avg': 'Орташа балл', 'pc.students': 'Студенттер', 'pc.risk': 'Қауіп аймағында', 'pc.best': 'Үздік топ',
-      'pc.open': 'Талдауда ашу', 'pc.again': 'Келесі' }
+      'pc.open': 'Талдауда ашу', 'pc.again': 'Тағы біреуі' }
+});
+
+/* ---- «Ассистент»: график рядом с анализом (js/analytics.js, c5) ---- */
+I18n.extend({
+ru: { 'as.chart.h': 'Зона риска по предметам', 'as.chart.aria': 'Горизонтальная столбчатая диаграмма: доля студентов в зоне риска по каждому предмету',
+      'as.chart.note': 'Доля студентов текущей выборки с баллом ниже порога. Нажмите на столбец, чтобы выбрать предмет.',
+      'as.chart.series': 'В зоне риска, %', 'as.chart.tip': '{p} % — {n} из {t} студентов' },
+en: { 'as.chart.h': 'Risk zone by subject', 'as.chart.aria': 'Horizontal bar chart: share of students at risk in each subject',
+      'as.chart.note': 'Share of students in the current selection scoring below the threshold. Click a bar to select the subject.',
+      'as.chart.series': 'At risk, %', 'as.chart.tip': '{p} % — {n} of {t} students' },
+kk: { 'as.chart.h': 'Пәндер бойынша қауіп аймағы', 'as.chart.aria': 'Көлденең бағанды диаграмма: әр пән бойынша қауіп аймағындағы студенттер үлесі',
+      'as.chart.note': 'Ағымдағы іріктемеде балы шектен төмен студенттер үлесі. Пәнді таңдау үшін бағанды басыңыз.',
+      'as.chart.series': 'Қауіп аймағында, %', 'as.chart.tip': '{p} % — {t} студенттің {n}' }
 });
