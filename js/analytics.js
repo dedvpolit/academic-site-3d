@@ -20,13 +20,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const PAGE_SIZE = 10;
   const state = Store.state, filt = Store.filt;
   const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let charts = {};
+  let charts = {}, rsCache = [];
   let cascadeSig = null;                     // подпись «страница+сортировка»: каскад строк играет только при её смене
   const chartDelayed = {};                   // график уже сделал первую (ступенчатую) отрисовку
   const CLS = { risk: 'b-risk', ok: 'b-ok', good: 'b-good', top: 'b-top' };
   // Цвета статусов: одни и те же в бейджах таблицы, круговой диаграмме, карточке студента (см. css :root)
   const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const statusColor = k => css('--' + k);
+  // Шкала «красный → оранжевый → жёлтый → зелёный» (полосы карточки студента, графики): --sc-* в tokens.css
+  const scaleColor = k => css('--sc-' + k);
+  const GRADE_SC = { A: 'top', B: 'good', C: 'ok', D: 'risk', F: 'f' };
+  // Разные цвета для столбцов/точек: цвет закреплён за предметом/семестром (не за местом в списке), --cat-1…8
+  const catColor = i => css('--cat-' + ((Math.max(0, i) % 8) + 1));
+  const dimColor = c => /^#[0-9a-f]{6}$/i.test(c) ? c + '47' : c;        // не выбранный при фильтре — тот же цвет, бледнее
 
   /* ---------- Выпадающие списки фильтров ---------- */
   function fillSelects() {
@@ -126,8 +132,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // Повторный клик по выбранному значению снимает фильтр
   const toggle = (k, v) => Store.set({ [k]: state[k] === v ? 'all' : v });
 
+  // Доля студентов в зоне риска по каждому предмету (для графика в «Ассистенте»); фильтр предмета не сужает список — выбранный подсвечен
+  function riskBySubject(list, f) {
+    return Data.subjects.map(sub => {
+      const sf = Object.assign({}, f, { subject: sub }), s = Data.summary(list, sf);
+      return { subject: sub, share: s.riskShare, risk: s.risk.length, n: s.n };
+    }).filter(x => x.n).sort((a, b) => b.share - a.share);
+  }
+
   function renderCharts() {
-    if (typeof Chart === 'undefined') { $('chartsMsg').hidden = false; const g = $('chartGrid'); if (g) g.hidden = true; return; }
+    if (typeof Chart === 'undefined') { $('chartsMsg').hidden = false; const g = $('chartGrid'); if (g) g.hidden = true; const ac = $('asChart'); if (ac) ac.hidden = true; return; }
     const f = filt();
     const list = Store.list();
     // Каждый «кликабельный» график показывает ВСЕ значения своего измерения (иначе после клика нечего выбрать):
@@ -139,25 +153,33 @@ document.addEventListener('DOMContentLoaded', () => {
     const acc = css('--accent'), mute = css('--muted-bar');
     const pieLabels = pie.total ? Data.STATUS_KEYS.map(k => T('st.' + k)) : [T('ch.pieEmpty')];
     const pieValues = pie.total ? Data.STATUS_KEYS.map(k => pie.d[k]) : [1];
-    const pieColors = pie.total ? Data.STATUS_KEYS.map(k => statusColor(k)) : [css('--empty-slice')];
+    const pieColors = pie.total ? Data.STATUS_KEYS.map(k => scaleColor(k)) : [css('--empty-slice')];
+    const semColors = sems.map(x => catColor(Data.semesters.indexOf(x.sem)));
+    const rs = riskBySubject(list, f);
     const letters = Object.keys(dist);
 
     const cfg = {
       c1: { type: 'bar', labels: letters, data: Object.values(dist), label: T('ch.studentsSeries'),
-            colors: letters.map(l => state.grade === 'all' || state.grade === l ? acc : mute) },
+            colors: letters.map(l => { const c = scaleColor(GRADE_SC[l] || 'ok'); return state.grade === 'all' || state.grade === l ? c : dimColor(c); }) },
       c2: { type: 'bar', labels: subj.map(x => I18n.subject(x.subject)), data: subj.map(x => +x.avg.toFixed(1)), label: T('ch.avgSeries'),
-            colors: subj.map(x => state.subject === 'all' || x.subject === state.subject ? acc : mute) },
-      c3: { type: 'line', labels: sems.map(x => T('an.semShort', { n: x.sem })), data: sems.map(x => +x.avg.toFixed(1)), label: T('ch.avgSeries'), colors: acc },
+            colors: subj.map(x => { const c = catColor(Data.subjects.indexOf(x.subject)); return state.subject === 'all' || x.subject === state.subject ? c : dimColor(c); }) },
+      c3: { type: 'line', labels: sems.map(x => T('an.semShort', { n: x.sem })), data: sems.map(x => +x.avg.toFixed(1)), label: T('ch.avgSeries'), colors: semColors, points: semColors },
       c4: { type: 'pie', labels: pieLabels, data: pieValues, label: T('ch.studentsSeries'), colors: pieColors, empty: !pie.total,
-            offset: pie.total ? Data.STATUS_KEYS.map(k => state.status === k ? 14 : 0) : [0] }
+            offset: pie.total ? Data.STATUS_KEYS.map(k => state.status === k ? 14 : 0) : [0] },
+      // «Ассистент»: доля студентов в зоне риска по каждому предмету (горизонтальные столбцы)
+      c5: { type: 'bar', horizontal: true, labels: rs.map(x => I18n.subject(x.subject)), data: rs.map(x => +x.share.toFixed(1)), label: T('as.chart.series'),
+            colors: rs.map(x => { const c = catColor(Data.subjects.indexOf(x.subject)); return state.subject === 'all' || x.subject === state.subject ? c : dimColor(c); }) }
     };
+    rsCache = rs;
     // Клик → фильтр
     const onClick = {
       c1: i => toggle('grade', letters[i]),
       c2: i => toggle('subject', subj[i].subject),
-      c4: i => { if (pie.total) toggle('status', Data.STATUS_KEYS[i]); }
+      c4: i => { if (pie.total) toggle('status', Data.STATUS_KEYS[i]); },
+      c5: i => toggle('subject', rs[i].subject)
     };
     Object.entries(cfg).forEach(([id, c]) => {
+      if (!$(id)) return;
       if (!charts[id]) {
         const isPie = c.type === 'pie';
         const base = {
@@ -172,7 +194,12 @@ document.addEventListener('DOMContentLoaded', () => {
         charts[id] = new Chart($(id), {
           type: c.type,
           data: { labels: c.labels, datasets: [{ label: c.label, data: c.data, backgroundColor: c.colors, offset: c.offset,
-            borderColor: isPie ? css('--paper') : acc, borderWidth: isPie ? 2 : undefined, tension: .3, fill: false, pointRadius: 4 }] },
+            borderColor: isPie ? css('--paper') : (c.points ? css('--muted') : acc), borderWidth: isPie ? 2 : (c.points ? 2 : undefined), tension: .3, fill: false,
+            borderRadius: c.type === 'bar' ? 4 : undefined,
+            pointRadius: c.points ? 7 : 4, pointHoverRadius: c.points ? 9 : 5,
+            pointBackgroundColor: c.points, pointBorderColor: c.points ? css('--card') : undefined, pointBorderWidth: c.points ? 2 : undefined,
+            // линия между семестрами: каждый отрезок — цветом своей начальной точки
+            segment: c.points ? { borderColor: ctx => { const ds = ctx.chart.data.datasets[0], pc = ds.pointBackgroundColor; return Array.isArray(pc) ? pc[ctx.p0DataIndex] : undefined; } } : undefined }] },
           options: isPie ? Object.assign(base, {
             plugins: {
               legend: { display: true, position: 'bottom', onClick: (e, item) => onClick.c4(item.index) },   // легенда тоже фильтрует
@@ -182,13 +209,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 return ' ' + ctx.label + ': ' + T('ch.pieTip', { n: ctx.parsed, p: f1(tot ? ctx.parsed / tot * 100 : 0) });
               } } }
             }
-          }) : Object.assign(base, {
+          }) : c.horizontal ? Object.assign(base, {
+            indexAxis: 'y',
+            plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => {
+              const r = rsCache[ctx.dataIndex]; return r ? ' ' + T('as.chart.tip', { p: f1(r.share), n: r.risk, t: r.n }) : '';
+            } } } },
+            scales: { x: { beginAtZero: true, suggestedMax: 50, ticks: { callback: v => v + ' %' } }, y: { grid: { display: false } } } })
+          : Object.assign(base, {
             plugins: { legend: { display: false } },
             scales: id === 'c1' ? { y: { beginAtZero: true, ticks: { precision: 0 } } } : { y: { min: 40, max: 100 } } })
         });
       } else {                                    // обновляем существующий график, а не создаём новый
         const ch = charts[id], ds = ch.data.datasets[0];
         ch.data.labels = c.labels; ds.data = c.data; ds.backgroundColor = c.colors; ds.label = c.label; ds.offset = c.offset;
+        if (c.points) ds.pointBackgroundColor = c.points;
         if (!reduced) ch.options.animation.duration = 450;
         ch.update(reduced ? 'none' : undefined);
       }
@@ -258,7 +292,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const subs = Data.studentSubjects(st, state.sem).filter(x => x.avg);
     let h = '<h3>' + esc(T('stu.bySubj')) + '</h3><ul class="subj-bars">' + subs.map(x =>
       '<li' + (x.subject === state.subject ? ' class="sel"' : '') + '><span>' + esc(I18n.subject(x.subject)) + '</span>' +
-      '<span class="track"><i style="width:' + x.avg.toFixed(1) + '%;background:' + statusColor(Data.statusKey(x.avg)) + '"></i><b style="left:' + Data.RISK + '%"></b></span>' +
+      '<span class="track"><i style="width:' + x.avg.toFixed(1) + '%;background:' + scaleColor(Data.statusKey(x.avg)) + '"></i><b style="left:' + Data.RISK + '%"></b></span>' +
       '<span class="num">' + Math.round(x.avg) + '</span></li>').join('') + '</ul>';
     // Мини-график по семестрам (SVG, без Chart.js): линия среднего балла студента и пунктир порога
     const sems = Data.studentSemesters(st, 'all');
