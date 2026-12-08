@@ -130,11 +130,19 @@
             <button type="button" role="tab" id="tabAnalyse" aria-controls="paneAnalyse" aria-selected="true" data-i18n="as.tab.analyse">Анализ</button>
             <button type="button" role="tab" id="tabAsk" aria-controls="paneAsk" aria-selected="false" tabindex="-1" data-i18n="as.tab.ask">Вопросы</button>
           </div>
-          <div id="paneAnalyse" role="tabpanel" aria-labelledby="tabAnalyse">
-            <p data-i18n="as.analyse.p"></p>
-            <p id="agentMode" class="note" role="status"></p>
-            <button type="button" class="btn" id="agentRun" data-i18n="ag.run">Проанализировать</button>
-            <div id="agentOut" class="agent-out" aria-live="polite"></div>
+          <div id="paneAnalyse" class="as-grid" role="tabpanel" aria-labelledby="tabAnalyse">
+            <div class="as-main">
+              <p data-i18n="as.analyse.p"></p>
+              <p id="agentMode" class="note" role="status"></p>
+              <button type="button" class="btn" id="agentRun" data-i18n="ag.run">Проанализировать</button>
+              <div id="agentOut" class="agent-out" aria-live="polite"></div>
+            </div>
+            <!-- График рядом с ответом агента: доля студентов в зоне риска по предметам (js/analytics.js, c5) -->
+            <figure class="as-chart" id="asChart">
+              <h3 data-i18n="as.chart.h">Зона риска по предметам</h3>
+              <div class="chart-box"><canvas id="c5" role="img" data-i18n-attr="aria-label:as.chart.aria"></canvas></div>
+              <figcaption class="note" data-i18n="as.chart.note"></figcaption>
+            </figure>
           </div>
           <div id="paneAsk" role="tabpanel" aria-labelledby="tabAsk" hidden></div>
         </section>
