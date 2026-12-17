@@ -51,9 +51,9 @@
 
 /* ----- Тёмная тема «ночное небо» (атрибут data-theme="dark" на <html>, кнопка в шапке — js/main.js) ----- */
 :root[data-theme="dark"] {
-  --bg: #070816; --paper: #070816; --bg-2: #12164a;
+  --bg: #020309; --paper: #020309; --bg-2: #0a0c2c;
   --ink: #eef0ff; --ink-2: #cfd3f5; --muted: #a3a9d6;
-  --accent: #93a3ff; --accent-ink: #070816; --accent-soft: rgba(147,163,255,.14); --accent-line: rgba(147,163,255,.5);
+  --accent: #93a3ff; --accent-ink: #020309; --accent-soft: rgba(147,163,255,.14); --accent-line: rgba(147,163,255,.5);
   --hot: #ff8a66;    --hot-soft: rgba(255,138,102,.16);
   --rule: rgba(147,163,255,.18);
 
@@ -61,14 +61,14 @@
   --risk-bg: rgba(255,138,102,.16); --ok-bg: rgba(255,138,102,.08); --good-bg: rgba(147,163,255,.09); --top-bg: rgba(147,163,255,.17);
   --risk-ink: #ffab8f; --ok-ink: #f3b9a5; --good-ink: #b9c4ff;
 
-  --card: #0d1030;
-  --glass: rgba(16,20,56,.66); --glass-strong: rgba(11,14,42,.94); --glass-border: rgba(147,163,255,.16);
-  --field: #0a0d28; --input-line: #5d66a8;
-  --hover: #1a1f4f; --risk-row: #2b2036; --bubble: #1b2050; --track: #1c2150; --ph: #12163f; --ph-line: #4a5290;
+  --card: #070918;
+  --glass: rgba(8,10,30,.72); --glass-strong: rgba(5,6,20,.95); --glass-border: rgba(147,163,255,.16);
+  --field: #05071a; --input-line: #5d66a8;
+  --hover: #11143a; --risk-row: #1f1628; --bubble: #11143a; --track: #13173d; --ph: #0a0c28; --ph-line: #4a5290;
   --sc-f: #b32a2a; --sc-risk: #e5443c; --sc-ok: #f0891f; --sc-good: #e9c62e; --sc-top: #36b45e;
   --cat-1: #338ced; --cat-2: #e76624; --cat-3: #00a888; --cat-4: #d28e05; --cat-5: #e24d8b; --cat-6: #0aac23; --cat-7: #9887ef; --cat-8: #eb6263;
-  --muted-bar: #3a4070; --empty-slice: #232857; --video-bg: #04050f; --scrim: rgba(2,3,12,.66);
+  --muted-bar: #2c3160; --empty-slice: #181b42; --video-bg: #010207; --scrim: rgba(1,1,6,.74);
   --orbit: rgba(147,163,255,.20); --band: rgba(147,163,255,.05);
-  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45);
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 12px 32px rgba(0,0,0,.6);
   color-scheme: dark;
 }
