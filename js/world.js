@@ -225,9 +225,9 @@
   /* ---------------------------- палитра по теме ---------------------------- */
   function palette() {
     return dark ? {
-      clear: 0x070816, star: [.78, .80, 1.0], warm: [1., .93, .85], additive: true, night: [.015, .02, .07],
-      atmo: [.58, .64, 1.0], hot: [1., .54, .40], halo: [.58, .64, 1.0], haloA: .85, orbit: 0x93a3ff, orbitA: .16,
-      starA: [.35, .42, 1.0], starB: [.85, .88, 1.0], nebA: [.05, .035, .16], nebB: [.02, .05, .17], stud: [.72, .78, 1.0],
+      clear: 0x020309, star: [.78, .80, 1.0], warm: [1., .93, .85], additive: true, night: [.008, .01, .04],
+      atmo: [.58, .64, 1.0], hot: [1., .54, .40], halo: [.58, .64, 1.0], haloA: .7, orbit: 0x93a3ff, orbitA: .14,
+      starA: [.35, .42, 1.0], starB: [.85, .88, 1.0], nebA: [.028, .018, .09], nebB: [.01, .026, .095], stud: [.72, .78, 1.0],
       nebK: 1, nightMix: 0, hatch: CONFIG.hatch, starScale: 1, starAlpha: 1, constCore: [.88, .92, 1], constLine: 0x93a3ff, lineK: 1
     } : {
       // цвета исходного проекта и иллюстраций: бумага, тёмно-синие чернила, тёплое «солнце», риск — красный
