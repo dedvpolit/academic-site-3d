@@ -268,6 +268,8 @@
     orbitMat.color.setHex(P.orbit); orbitMat.opacity = P.orbitA;
     sky.visible = cfg.nebula;
     paintConst();
+    if (ny.objs) nyBlend(ny.objs);
+    if (ny.on && ny.painted && ny.phase !== 'stop') nyPaint();   // смена темы во время праздника: шары остаются шарами
   }
 
   /* ---------------------------- сцена ---------------------------- */
@@ -539,7 +541,7 @@
     if (!CONFIG.modes[m]) m = 'ambient';
     if (m === modeName && started) return;
     modeName = m; modeCfg = CONFIG.modes[m]; W.mode = m; root.setAttribute('data-world-mode', m);
-    follow = null; staticPose = null; pfocus = null; root.classList.remove('world-focus'); applyModeVisibility();
+    follow = null; staticPose = null; pfocus = null; root.classList.remove('world-focus'); nyReset(); applyModeVisibility();
     if (started) startBlend(1.2);
     W.setIntensity(modeCfg.intensity); applySize(); applyTier();
   };
@@ -764,9 +766,16 @@
     return best;
   }
   function dragStart(e) {
-    if (drag.p || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (drag.p || ny.on || (e.pointerType === 'mouse' && e.button !== 0)) return;
     if (!passes(e.target)) return;
-    const p = pick(e.clientX, e.clientY); if (!p) return;
+    const p = pick(e.clientX, e.clientY), pt = p ? drag.t : Infinity;
+    const st = sunHit(e.clientX, e.clientY);
+    if (st < pt) {                                                                          // солнце ближе планет: это не перетаскивание, а «нажатие на солнце»
+      ny.sunDown = { x: e.clientX, y: e.clientY, t: performance.now(), id: e.pointerId };
+      if (e.pointerType === 'mouse') e.preventDefault();
+      return;
+    }
+    if (!p) return;
     drag.p = p; drag.id = e.pointerId; drag.x = drag.lx = e.clientX; drag.y = e.clientY; drag.touch = e.pointerType === 'touch';
     drag.sx = e.clientX; drag.sy = e.clientY; drag.st = performance.now();
     drag.gr.copy(camera.position).addScaledVector(drag.rd, drag.t).sub(p.group.position);   // точка захвата относительно центра планеты
@@ -799,9 +808,12 @@
       return;
     }
     if (!drag.need) return; drag.need = false;
-    const h = passes(drag.hEl) ? pick(drag.hx, drag.hy) : null;
+    const ok = passes(drag.hEl) && !ny.on;
+    let h = ok ? pick(drag.hx, drag.hy) : null; const ht = h ? drag.t : Infinity;
+    const sh = ok && sunHit(drag.hx, drag.hy) < ht; if (sh) h = null;
     drag.hover = h ? planets.indexOf(h) : -1;
     root.classList.toggle('world-grab', !!h);
+    root.classList.toggle('world-sun', sh); ny.sunHover = sh;
   }
   function dragStep(p, dt) {                // пружина: держат — следует за указателем, отпустили — затухающие колебания к орбите
     const D = CONFIG.drag;
@@ -849,6 +861,7 @@
       if (e.pointerType === 'mouse') { drag.hx = e.clientX; drag.hy = e.clientY; drag.hEl = e.target; drag.need = true; }
     }, { passive: true });
     window.addEventListener('pointerup', dragEnd); window.addEventListener('pointercancel', dragEnd);
+    window.addEventListener('pointerup', sunUp); window.addEventListener('pointercancel', () => { ny.sunDown = null; });
     window.addEventListener('blur', () => dragEnd());
     // палец на планете: не даём странице прокручиваться, пока планету тянут
     window.addEventListener('touchstart', e => { if (drag.p && drag.touch && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -857,11 +870,366 @@
     window.addEventListener('scroll', () => { if (drag.hEl) drag.need = true; }, { passive: true });
     window.addEventListener('theme:changed', () => { passCache = new WeakMap(); });
   }
+  /* ===================== Пасхалка: клик по солнцу на главной — «Год за 10 секунд» =====================
+     Отсчёт 3-2-1 (орбиты ускоряются) → вспышка и ударная волна → планеты строят ёлку, солнце — звезда на верхушке,
+     планеты — ёлочные шары с гирляндой → цифры года из звёзд, салют, снег. W.newYear.stop() — всё возвращается на места.
+     Интерфейс (цифры отсчёта, карточка, звук) — js/newyear.js; сюда приходят только команды start/stop. */
+  const NY = {
+    count: 3,                                // секунд отсчёта
+    spdMax: 26,                              // во сколько раз быстрее идут орбиты к концу отсчёта
+    treeIn: 1.8,                             // за сколько секунд планеты собираются в ёлку
+    sunTop: 8.6,                             // высота звезды-верхушки
+    rows: [[5.2, [0]], [1.2, [-3.4, 3.4]], [-3.2, [-6.6, -2.2, 2.2, 6.6]]],   // ряды шаров: высота и смещения по ширине
+    ornaments: [['#5a0b10', '#d62839', '#ffb3b8'], ['#6b4a00', '#f2b705', '#fff1b8'], ['#0b3d1e', '#1fa34a', '#c8f5d2'],
+                ['#3a4250', '#b8c2d6', '#ffffff'], ['#0a2a6b', '#2f6fe0', '#cfe0ff'], ['#4a0f5c', '#b03ad6', '#f0c8ff'], ['#6b2a00', '#f2701b', '#ffd9b8']],
+    fw: ['#ff4d4d', '#ffd23f', '#3ddc84', '#4da3ff', '#ff7ad9', '#ffffff', '#ff9f1c'],
+    fwLight: ['#d62839', '#e0a100', '#1f9d55', '#2f6fe0', '#c2368f', '#f2701b', '#6a4ce2']
+  };
+  const ny = { on: false, phase: 'off', t: 0, k: 0, spd: 0, sunS: 1, flash: 0, stopT: 0, saved: null, ang: 0, cb: null,
+               objs: null, fwNext: 0, sunDown: null, sunHover: false, sunHov: 0 };
+  const nySun = { x: 0, y: 0, z: 0 };
+
+  function nyTreePos(i, out) {               // место i-го шара на ёлке (с медленным вращением ёлки вокруг оси)
+    let n = i, y = 0, x = 0, z = 0;
+    for (const [ry, xs] of NY.rows) { if (n < xs.length) { y = ry; x = xs[n]; z = (n % 2 ? 1 : -1) * 1.2; break; } n -= xs.length; }
+    if (i >= 7) { y = -6 - (i - 7) * 2; x = ((i % 4) - 1.5) * 4; }
+    const c = Math.cos(ny.ang), s = Math.sin(ny.ang);
+    out.set(x * c - z * s, y + Math.sin(ny.t * 1.6 + i) * .12, x * s + z * c);
+    return out;
+  }
+
+  function nyHex(h) { const c = new THREE_.Color(h); return [c.r, c.g, c.b]; }
+  // Точки праздника (гирлянда, салют, снег, цифры): свой цвет и прозрачность у каждой точки, размер — в единицах сцены
+  const VERT_NY = ['attribute vec3 color; attribute float aA; uniform float uSize, uVH; varying vec3 vC; varying float vA;',
+    'void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); gl_Position = projectionMatrix*mv; vC = color; vA = aA;',
+    ' gl_PointSize = aA <= 0. ? 0. : uSize*projectionMatrix[1][1]*uVH*.5/max(.1,-mv.z); }'].join('\n');
+  const FRAG_NY = ['precision mediump float; uniform float uOp, uSoft; varying vec3 vC; varying float vA;',
+    'void main(){ float r = length(gl_PointCoord-.5); if(r>.5) discard; float a = mix(smoothstep(.5,.32,r), smoothstep(.5,0.,r), uSoft);',
+    ' gl_FragColor = vec4(vC, a*vA*uOp); }'].join('\n');
+  const nyVH = { value: 800 };
+  function nyPoints(N, size, soft) {
+    const g = new THREE_.BufferGeometry();
+    g.setAttribute('position', new THREE_.BufferAttribute(new Float32Array(N * 3), 3));
+    g.setAttribute('color', new THREE_.BufferAttribute(new Float32Array(N * 3).fill(1), 3));
+    g.setAttribute('aA', new THREE_.BufferAttribute(new Float32Array(N), 1));
+    const m = new THREE_.ShaderMaterial({ vertexShader: VERT_NY, fragmentShader: FRAG_NY, transparent: true, depthWrite: false,
+      uniforms: { uSize: { value: size }, uVH: nyVH, uOp: { value: 1 }, uSoft: { value: soft } } });
+    const pts = new THREE_.Points(g, m); pts.frustumCulled = false; return pts;
+  }
+  function nyBlend(o) {                      // тёмная тема — свечение (сложение цветов), светлая — обычные краски
+    const b = dark ? THREE_.AdditiveBlending : THREE_.NormalBlending;
+    [o.garland, o.fw, o.snow, o.digits].forEach(m => { if (m) { m.material.blending = b; m.material.uniforms.uSoft.value = dark ? 1 : (m === o.snow ? .6 : .25); m.material.needsUpdate = true; } });
+  }
+
+  function nyBuild() {                       // объекты сцены создаются при первом запуске
+    if (ny.objs) return ny.objs;
+    const o = {};
+    // гирлянда: огоньки по спирали вокруг конуса ёлки
+    const GN = 240; o.gN = GN; o.gBase = new Float32Array(GN * 3);
+    for (let i = 0; i < GN; i++) {
+      const k = i / (GN - 1), y = NY.sunTop - 1.6 - k * 13.6, r = .6 + k * 8.2, a = k * Math.PI * 2 * 5.5;
+      o.gBase[i * 3] = Math.cos(a) * r; o.gBase[i * 3 + 1] = y; o.gBase[i * 3 + 2] = Math.sin(a) * r;
+    }
+    o.garland = nyPoints(GN, .5, 1); o.garland.material.uniforms.uOp.value = 0;
+    // ударная волна
+    o.wave = new THREE_.Mesh(new THREE_.RingGeometry(.92, 1, 96), new THREE_.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE_.DoubleSide, depthWrite: false }));
+    o.wave.rotation.x = Math.PI / 2;
+    // салют: общий пул частиц
+    const FN = 1400;
+    o.fw = nyPoints(FN, .38, 1);
+    o.fwN = FN; o.fwV = new Float32Array(FN * 3); o.fwL = new Float32Array(FN); o.fwI = 0;
+    // снег
+    const SN = 520; o.snow = nyPoints(SN, .26, 1); o.snowN = SN; o.snow.material.uniforms.uOp.value = 0;
+    const sp = o.snow.geometry.attributes.position.array, sa = o.snow.geometry.attributes.aA.array;
+    for (let i = 0; i < SN; i++) { sp[i * 3] = (Math.random() - .5) * 64; sp[i * 3 + 1] = Math.random() * 44 - 16; sp[i * 3 + 2] = (Math.random() - .5) * 30 + 4; sa[i] = .5 + Math.random() * .5; }
+    // цифры года из «звёзд»
+    o.digits = null;
+    [o.garland, o.wave, o.fw, o.snow].forEach(m => { m.frustumCulled = false; m.visible = false; scene.add(m); });
+    for (let i = 0; i < o.gN; i++) o.garland.geometry.attributes.aA.array[i] = 1;
+    ny.objs = o; return o;
+  }
+
+  function nyDigits(text) {                  // точки по форме текста (рисуем на 2D-холсте и берём закрашенные пиксели)
+    const o = ny.objs;
+    if (o.digits) { scene.remove(o.digits); o.digits.geometry.dispose(); o.digits.material.dispose(); o.digits = null; }
+    const c = document.createElement('canvas'), w = 320, h = 110; c.width = w; c.height = h;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.font = '800 96px "Onest", system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w / 2, h / 2 + 4);
+    const d = g.getImageData(0, 0, w, h).data, pts = [];
+    for (let y = 0; y < h; y += 3) for (let x = 0; x < w; x += 3) if (d[(y * w + x) * 4 + 3] > 128) pts.push(x, y);
+    const N = pts.length / 2, tgt = new Float32Array(N * 3), from = new Float32Array(N * 3), pos = new Float32Array(N * 3);
+    const S = 30 / w;                                     // ширина надписи ≈ 30 единиц сцены
+    for (let i = 0; i < N; i++) {
+      tgt[i * 3] = (pts[i * 2] - w / 2) * S; tgt[i * 3 + 1] = 13.6 - (pts[i * 2 + 1] - h / 2) * S; tgt[i * 3 + 2] = -6;
+      const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1), R = 60 + Math.random() * 40;   // прилетают с «неба»
+      from[i * 3] = Math.cos(a) * Math.sin(b) * R; from[i * 3 + 1] = Math.cos(b) * R * .6 + 10; from[i * 3 + 2] = Math.sin(a) * Math.sin(b) * R - 20;
+      pos[i * 3] = from[i * 3]; pos[i * 3 + 1] = from[i * 3 + 1]; pos[i * 3 + 2] = from[i * 3 + 2];
+    }
+    o.digits = nyPoints(N, .34, 1);
+    o.digits.geometry.attributes.position.array.set(pos);
+    const C = o.digits.geometry.attributes.color.array, A = o.digits.geometry.attributes.aA.array;
+    for (let i = 0; i < N; i++) {
+      const warm = dark ? [1, .9 - Math.random() * .15, .6 + Math.random() * .2] : (Math.random() < .5 ? [.12, .23, .43] : [.85, .45, .12]);
+      C[i * 3] = warm[0]; C[i * 3 + 1] = warm[1]; C[i * 3 + 2] = warm[2]; A[i] = .7 + Math.random() * .3;
+    }
+    o.digits.material.uniforms.uOp.value = 0; o.dTgt = tgt; o.dFrom = from; o.dN = N; o.dK = 0;
+    scene.add(o.digits); nyBlend(o);
+  }
+
+  function nyBurst(x, y, z, n) {             // один залп салюта
+    const o = ny.objs, P = o.fw.geometry.attributes.position.array, C = o.fw.geometry.attributes.color.array, A = o.fw.geometry.attributes.aA.array;
+    const pal = dark ? NY.fw : NY.fwLight, c1 = nyHex(pal[(Math.random() * pal.length) | 0]), c2 = nyHex(pal[(Math.random() * pal.length) | 0]);
+    const sp = 6 + Math.random() * 4;
+    for (let j = 0; j < n; j++) {
+      const i = o.fwI; o.fwI = (o.fwI + 1) % o.fwN;
+      const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1), v = sp * (.75 + Math.random() * .25);
+      P[i * 3] = x; P[i * 3 + 1] = y; P[i * 3 + 2] = z;
+      o.fwV[i * 3] = Math.cos(a) * Math.sin(b) * v; o.fwV[i * 3 + 1] = Math.cos(b) * v + 1.5; o.fwV[i * 3 + 2] = Math.sin(a) * Math.sin(b) * v;
+      const cc = j % 3 ? c1 : c2; C[i * 3] = cc[0]; C[i * 3 + 1] = cc[1]; C[i * 3 + 2] = cc[2];
+      o.fwL[i] = 1.2 + Math.random() * .7; A[i] = 1;
+    }
+  }
+
+  function nyPaint() {                      // планеты — ёлочные шары (родные цвета вернёт applyPalette при остановке)
+    planets.forEach((p, i) => { const c = NY.ornaments[i % NY.ornaments.length]; [p.u.uCol0, p.u.uCol1, p.u.uCol2].forEach((u, k) => { const x = nyHex(c[k]); u.value.set(x[0], x[1], x[2]); }); p.u.uRisk.value = 0; });
+  }
+  function nyEmit(name, d) { try { window.dispatchEvent(new CustomEvent('world:newyear', { detail: Object.assign({ phase: name }, d || {}) })); } catch (e) { /* ок */ } }
+
+  function nyFramePose() {                   // камера на время праздника: ёлка целиком, цифры над ней
+    const asp = camera.aspect, tanH = Math.tan(camera.fov * Math.PI / 360);
+    const needH = asp < .8 ? 40 : 31, needW = asp < .8 ? 31 : 34;
+    const dist = Math.max(needH / 2 / tanH, needW / 2 / (tanH * asp)) * 1.02;
+    const ly = asp < .8 ? -4.5 : 4.2;        // телефон: сцена выше — внизу экрана карточка
+    return { pos: new THREE_.Vector3(0, ly + 2.5, dist), look: new THREE_.Vector3(0, ly, 0) };
+  }
+
+  W.newYear = {
+    get on() { return ny.on; },
+    start(year) {
+      if (!W.ready || !started || modeName !== 'hero' || ny.on) return false;
+      if (pfocus) W.unfocus();
+      drag.p = null; root.classList.remove('world-dragging', 'world-grab', 'world-sun');
+      nyBuild(); nyBlend(ny.objs);
+      ny.on = true; ny.painted = false; ny.lastN = 0; ny.phase = 'count'; ny.t = 0; ny.k = 0; ny.spd = 0; ny.flash = 0; ny.ang = 0; ny.fwNext = 0; ny.year = String(year || '');
+      ny.saved = { follow, staticPose, risk: planets.map(p => p.u.uRisk.value) };
+      follow = null; staticPose = null;
+      const f = nyFramePose(); staticPose = f; startBlend(2.2, 'power2.inOut');
+      root.classList.add('world-newyear');
+      nyEmit('count', { n: NY.count });
+      return true;
+    },
+    stop() {
+      if (!ny.on || ny.phase === 'stop') return;
+      // планеты отпускаем там, где они сейчас: пружина сама вернёт их на орбиты
+      planets.forEach((p, i) => { p.off.copy(p.group.position).sub(p.base); p.vel.set(0, 0, 0); });
+      ny.k = 0; ny.phase = 'stop'; ny.stopT = 0;
+      follow = ny.saved ? ny.saved.follow : null; staticPose = ny.saved ? ny.saved.staticPose : null; startBlend(1.8, 'power3.inOut');
+      planets.forEach((p, i) => { if (ny.saved) p.u.uRisk.value = ny.saved.risk[i] || 0; });
+      applyPalette();                                        // родные цвета планет
+      root.classList.remove('world-newyear');
+      nyEmit('stop');
+    },
+    reframe() { if (ny.on && ny.phase !== 'stop') { staticPose = nyFramePose(); startBlend(.6); } }
+  };
+
+  function nyPlanet(p, i, dt) {              // положение и вид планеты во время праздника (после пружины)
+    if (ny.k > 0) {
+      nyTreePos(i, drag.v2);
+      p.group.position.lerp(drag.v2, ease(ny.k));
+    }
+    if (ny.phase === 'tree' || ny.phase === 'party') {
+      p.u.uHi.value = .25 + .75 * Math.max(0, Math.sin(ny.t * 3.2 + i * 1.9));   // мигают, как гирлянда
+      p.mesh.rotation.y += dt * .6;
+    }
+  }
+
+  function nyStep(dt) {                      // каждый кадр праздника
+    if (!ny.on || !ny.objs) return;
+    const o = ny.objs; ny.t += dt; nyVH.value = renderer.domElement.height || 800;
+    const R = CONFIG.starRadius;
+    if (ny.phase === 'count') {
+      const k = Math.min(1, ny.t / NY.count);
+      ny.spd = NY.spdMax * k * k;
+      ny.sunS = 1 - .22 * k + .06 * Math.sin(ny.t * Math.PI * 2);          // «вдох» с пульсом раз в секунду
+      const n = NY.count - Math.floor(ny.t); if (n !== ny.lastN && n > 0) { ny.lastN = n; nyEmit('tick', { n }); }
+      if (ny.t >= NY.count) {                                           // «0»: вспышка, волна, разлёт
+        ny.phase = 'boom'; ny.t = 0; ny.flash = 1; ny.lastN = 0;
+        planets.forEach(p => { drag.v1.copy(p.group.position).normalize(); p.off.copy(p.group.position).sub(p.base); p.vel.copy(drag.v1).multiplyScalar(26); p.vel.y += 6; });
+        o.wave.visible = true; o.wave.scale.setScalar(1);
+        nyEmit('boom');
+      }
+    } else if (ny.phase === 'boom') {
+      ny.spd *= Math.exp(-dt * 3);
+      ny.sunS = 1 + .7 * Math.exp(-ny.t * 4);
+      if (ny.t > .45) { ny.phase = 'tree'; ny.t = 0; nyEmit('tree'); }
+    } else if (ny.phase === 'tree' || ny.phase === 'party') {
+      ny.spd *= Math.exp(-dt * 3);
+      ny.k = Math.min(1, ny.k + dt / NY.treeIn);
+      ny.ang += dt * .22;
+      ny.sunS += (.72 - ny.sunS) * Math.min(1, dt * 3);
+      if (ny.phase === 'tree' && ny.t > NY.treeIn + .4) {
+        ny.phase = 'party'; ny.t = 0; nyDigits(ny.year); nyEmit('party');
+      }
+      if (ny.phase === 'tree' && ny.t > .5 && !ny.painted) { ny.painted = true; nyPaint(); }
+    } else if (ny.phase === 'stop') {
+      ny.stopT += dt; ny.spd *= Math.exp(-dt * 4);
+      ny.sunS += (1 - ny.sunS) * Math.min(1, dt * 4);
+    }
+    sysTime += dt * ny.spd;                                             // ускоренные орбиты
+
+    // солнце: верхушка ёлки
+    const top = (ny.phase === 'tree' || ny.phase === 'party') ? ease(ny.k) : (ny.phase === 'stop' ? Math.max(0, 1 - ny.stopT / 1.2) : 0);
+    nySun.y = NY.sunTop * top;
+    star.position.set(0, nySun.y, 0); starHalo.position.copy(star.position); starHalo2.position.copy(star.position);
+    U.light.value.copy(star.position);
+    ny.flash *= Math.exp(-dt * 2.2);
+    star.scale.setScalar(R * ny.sunS);
+    starHalo.scale.setScalar(11 * (1 + ny.flash * 2.2)); starHalo2.scale.setScalar(34 * (1 + ny.flash * 1.4));
+
+    // ударная волна
+    if (o.wave.visible) {
+      const s = o.wave.scale.x + dt * 60; o.wave.scale.setScalar(s);
+      o.wave.material.opacity = Math.max(0, .8 * (1 - s / 45)); o.wave.material.color.setRGB(dark ? 1 : .85, dark ? .93 : .45, dark ? .8 : .12);
+      o.wave.material.blending = dark ? THREE_.AdditiveBlending : THREE_.NormalBlending;
+      if (s > 45) o.wave.visible = false;
+    }
+    // орбиты гаснут, пока стоит ёлка
+    const showTree = ny.phase === 'tree' || ny.phase === 'party';
+    orbitLines.forEach(l => { l.visible = !showTree || ny.k < .6; });
+
+    // гирлянда
+    const gOn = showTree ? Math.min(1, ny.k * 1.4) : 0;
+    const gu = o.garland.material.uniforms.uOp;
+    gu.value += (gOn - gu.value) * Math.min(1, dt * 4);
+    o.garland.visible = gOn > .01 || gu.value > .01;
+    if (o.garland.visible) {
+      const P = o.garland.geometry.attributes.position.array, C = o.garland.geometry.attributes.color.array, c = Math.cos(ny.ang), s = Math.sin(ny.ang);
+      const pal = [[1, .25, .25], [1, .82, .25], [.3, .95, .5], [.35, .65, 1]];
+      for (let i = 0; i < o.gN; i++) {
+        const x = o.gBase[i * 3], z = o.gBase[i * 3 + 2];
+        P[i * 3] = x * c - z * s; P[i * 3 + 1] = o.gBase[i * 3 + 1] + nySun.y - NY.sunTop; P[i * 3 + 2] = x * s + z * c;
+        const tw = .35 + .65 * Math.max(0, Math.sin(ny.t * 4 + i * .7)), q = pal[i % 4];
+        C[i * 3] = q[0] * tw; C[i * 3 + 1] = q[1] * tw; C[i * 3 + 2] = q[2] * tw;
+        if (!dark) { C[i * 3] = q[0] * .8; C[i * 3 + 1] = q[1] * .62; C[i * 3 + 2] = q[2] * .62; o.garland.geometry.attributes.aA.array[i] = tw; }
+      }
+      o.garland.geometry.attributes.position.needsUpdate = true; o.garland.geometry.attributes.color.needsUpdate = true; o.garland.geometry.attributes.aA.needsUpdate = true;
+    }
+    // цифры года: слетаются, держатся, при остановке разлетаются
+    if (o.digits) {
+      const dP = o.digits.geometry.attributes.position.array;
+      if (ny.phase === 'party') o.dK = Math.min(1, o.dK + dt / 1.6); else o.dK = Math.max(0, o.dK - dt / 1.1);
+      const kk = ease(o.dK);
+      for (let i = 0; i < o.dN; i++) {
+        const j = i * 3, wob = Math.sin(ny.t * 2 + i) * .04;
+        dP[j] = o.dFrom[j] + (o.dTgt[j] - o.dFrom[j]) * kk; dP[j + 1] = o.dFrom[j + 1] + (o.dTgt[j + 1] - o.dFrom[j + 1]) * kk + wob; dP[j + 2] = o.dFrom[j + 2] + (o.dTgt[j + 2] - o.dFrom[j + 2]) * kk;
+      }
+      o.digits.geometry.attributes.position.needsUpdate = true;
+      o.digits.material.uniforms.uOp.value = Math.min(1, o.dK * 1.5);
+      if (ny.phase === 'stop' && o.dK <= 0) { scene.remove(o.digits); o.digits.geometry.dispose(); o.digits.material.dispose(); o.digits = null; }
+    }
+    // салют: залпы из шаров-планет и над ёлкой
+    if (ny.phase === 'party') {
+      ny.fwNext -= dt;
+      if (ny.fwNext <= 0) {
+        ny.fwNext = .32 + Math.random() * .35;
+        const p = planets[(Math.random() * planets.length) | 0];
+        if (Math.random() < .55 && p) nyBurst(p.group.position.x, p.group.position.y + 1, p.group.position.z, 70);
+        else nyBurst((Math.random() - .5) * 28, 6 + Math.random() * 10, -4 + Math.random() * 4, 90);
+      }
+    }
+    o.fw.visible = true;
+    {
+      const P = o.fw.geometry.attributes.position.array, A = o.fw.geometry.attributes.aA.array; let alive = 0;
+      const dr = Math.exp(-dt * 1.6);
+      for (let i = 0; i < o.fwN; i++) {
+        if (o.fwL[i] <= 0) { A[i] = 0; continue; }
+        alive++; o.fwL[i] -= dt;
+        const j = i * 3;
+        o.fwV[j] *= dr; o.fwV[j + 1] = o.fwV[j + 1] * dr - 5.5 * dt; o.fwV[j + 2] *= dr;
+        P[j] += o.fwV[j] * dt; P[j + 1] += o.fwV[j + 1] * dt; P[j + 2] += o.fwV[j + 2] * dt;
+        A[i] = Math.max(0, Math.min(1, o.fwL[i] / .8));
+      }
+      if (alive || o.fwAlive) { o.fw.geometry.attributes.position.needsUpdate = true; o.fw.geometry.attributes.aA.needsUpdate = true; o.fw.geometry.attributes.color.needsUpdate = true; }
+      o.fwAlive = alive;
+    }
+    // снег
+    const snowOn = (ny.phase === 'party' || ny.phase === 'tree') ? 1 : 0;
+    const su = o.snow.material.uniforms.uOp;
+    su.value += ((dark ? .85 : .75) * snowOn - su.value) * Math.min(1, dt * 1.5);
+    o.snow.visible = su.value > .01;
+    if (o.snow.visible) {
+      const SC = o.snow.geometry.attributes.color.array, sc = dark ? [1, 1, 1] : [.45, .56, .72];
+      if (SC[0] !== sc[0]) { for (let i = 0; i < o.snowN; i++) { SC[i * 3] = sc[0]; SC[i * 3 + 1] = sc[1]; SC[i * 3 + 2] = sc[2]; } o.snow.geometry.attributes.color.needsUpdate = true; }
+      const P = o.snow.geometry.attributes.position.array;
+      for (let i = 0; i < o.snowN; i++) {
+        const j = i * 3; P[j + 1] -= dt * (1.4 + (i % 7) * .18); P[j] += Math.sin(ny.t * .8 + i) * dt * .5;
+        if (P[j + 1] < -16) P[j + 1] += 40;
+      }
+      o.snow.geometry.attributes.position.needsUpdate = true;
+    }
+    // конец остановки: всё убрано — праздник окончен
+    if (ny.phase === 'stop' && ny.stopT > 1.6 && !o.digits && !o.snow.visible && o.garland.material.uniforms.uOp.value < .02 && !(o.fwAlive > 0)) {
+      ny.on = false; ny.phase = 'off'; ny.painted = false; o.garland.visible = false; o.fw.visible = false;
+      orbitLines.forEach(l => { l.visible = true; }); applyModeVisibility();
+      star.position.set(0, 0, 0); starHalo.position.set(0, 0, 0); starHalo2.position.set(0, 0, 0); U.light.value.set(0, 0, 0);
+      star.scale.setScalar(R); starHalo.scale.setScalar(11); starHalo2.scale.setScalar(34);
+      nyEmit('off');
+    }
+  }
+
+  function sunHit(x, y) {                    // луч попадает в солнце? (только главная)
+    if (!W.ready || !started || modeName !== 'hero' || intensity < .12 || ny.on) return Infinity;
+    rayAt(x, y);
+    drag.v1.copy(star.position).sub(camera.position);
+    const tc = drag.v1.dot(drag.rd); if (tc <= 0) return Infinity;
+    const R = CONFIG.starRadius * 1.25, d2 = drag.v1.lengthSq() - tc * tc; if (d2 > R * R) return Infinity;
+    return tc - Math.sqrt(R * R - d2);
+  }
+
+  function nyIdle(dt, t) {                   // намёк: солнце под мышью чуть мерцает (пока праздника нет)
+    if (ny.on) return;
+    ny.sunHov += ((ny.sunHover ? 1 : 0) - ny.sunHov) * Math.min(1, dt * 6);
+    if (ny.sunHov < .002 && !ny.sunWas) return;
+    ny.sunWas = ny.sunHov > .002;
+    const R = CONFIG.starRadius;
+    star.scale.setScalar(R * (1 + ny.sunHov * (.04 + .03 * Math.sin(t * 7))));
+    starHalo.scale.setScalar(11 * (1 + .22 * ny.sunHov)); starHalo2.scale.setScalar(34 * (1 + .1 * ny.sunHov));
+  }
+  function nyReset() {                       // мгновенно убрать праздник (смена режима, сбой 3D)
+    if (!ny.objs) { ny.on = false; return; }
+    const o = ny.objs;
+    [o.garland, o.wave, o.fw, o.snow].forEach(m => { m.visible = false; });
+    o.garland.material.uniforms.uOp.value = 0; o.snow.material.uniforms.uOp.value = 0; o.fwL.fill(0); o.fwAlive = 0;
+    if (o.digits) { scene.remove(o.digits); o.digits.geometry.dispose(); o.digits.material.dispose(); o.digits = null; }
+    if (ny.on) {
+      ny.on = false; ny.phase = 'off'; ny.k = 0; ny.spd = 0; ny.painted = false;
+      star.position.set(0, 0, 0); starHalo.position.set(0, 0, 0); starHalo2.position.set(0, 0, 0); U.light.value.set(0, 0, 0);
+      star.scale.setScalar(CONFIG.starRadius); starHalo.scale.setScalar(11); starHalo2.scale.setScalar(34);
+      orbitLines.forEach(l => { l.visible = true; });
+      if (ny.saved) planets.forEach((p, i) => { p.u.uRisk.value = ny.saved.risk[i] || 0; });
+      root.classList.remove('world-newyear');
+      nyEmit('off');
+    }
+  }
+  function sunUp(e) {                        // короткое нажатие на солнце без сдвига → пасхалка (js/newyear.js)
+    const d = ny.sunDown; ny.sunDown = null;
+    if (!d || e.pointerId !== d.id) return;
+    if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 8 && performance.now() - d.t < 600) {
+      try { window.dispatchEvent(new CustomEvent('world:sun', { detail: { x: e.clientX, y: e.clientY } })); } catch (er) { /* ок */ }
+    }
+  }
+
   // цвета планеты предмета в текущей теме (для карточки предмета): ['#rrggbb' ×3]
   W.planetColors = function (subject) {
     const i = planets.findIndex(p => p.subject === subject); if (i < 0) return null;
     const c = dark ? CONFIG.planets[i % CONFIG.planets.length].c : CONFIG.planetsLight[i % CONFIG.planetsLight.length];
     return c.slice();
+  };
+  // для проверок: где солнце на экране и идёт ли праздник
+  W.debugSun = function () {
+    if (!W.ready) return null;
+    drag.v1.copy(star.position).project(camera);
+    return { x: (drag.v1.x + 1) / 2 * innerWidth, y: (1 - drag.v1.y) / 2 * innerHeight, ny: ny.phase };
   };
   // для проверок: экранные координаты и смещение планет
   W.debugPlanets = function () {
@@ -936,7 +1304,9 @@
       p.group.position.copy(p.base).add(p.off);
       p.mesh.rotation.y += dt * (p.spin + p.spinV);
       const tgt = i === hiIdx || i === drag.hover || p === drag.p ? 1 : 0; p.u.uHi.value += (tgt - p.u.uHi.value) * Math.min(1, dt * 8);
+      if (ny.on) nyPlanet(p, i, dt);
     }
+    nyStep(dt); nyIdle(dt, t);
     if (students.visible) { const pl = planetBy(focusSubject); if (pl) students.material.uniforms.uCenter.value.copy(pl.group.position); }
     mx += (tmx - mx) * Math.min(1, dt * 3); my += (tmy - my) * Math.min(1, dt * 3);
     heroPs += (heroP - heroPs) * (1 - Math.exp(-dt * 6));
@@ -1023,7 +1393,7 @@
     const wasReady = W.ready;
     root.classList.remove('has-world', 'world-ready', 'world-grab', 'world-dragging'); root.classList.add('no-world'); root.setAttribute('data-world-off', reason);
     root.removeAttribute('data-world-mode');
-    W.ready = false; W.mode = null; W.off = reason; started = false; drag.p = null; root.classList.remove('world-focus');
+    W.ready = false; W.mode = null; W.off = reason; started = false; drag.p = null; root.classList.remove('world-focus', 'world-newyear', 'world-sun');
     if (raf) { cancelAnimationFrame(raf); raf = 0; }
     if (canvas && canvas.parentNode) canvas.parentNode.removeChild(canvas);
     if (hud && hud.parentNode) hud.parentNode.removeChild(hud);
