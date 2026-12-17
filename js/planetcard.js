@@ -136,6 +136,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && card && !card.hidden) close(true); });
   window.addEventListener('resize', place);
   window.addEventListener('world:off', () => close(false));
+  window.addEventListener('world:newyear', e => { if (e.detail && e.detail.phase === 'count') close(false); });   // пасхалка с солнцем (js/newyear.js)
   window.addEventListener('pagehide', () => { if (card && !card.hidden) { pushed = false; close(false, true); } });
   window.addEventListener('theme:changed', () => { if (cur) render(cur, false); });
   I18n.onChange(() => { if (cur) render(cur, false); });
