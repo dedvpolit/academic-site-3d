@@ -25,6 +25,10 @@
   --glass: rgba(255,253,247,.78); --glass-strong: rgba(255,253,247,.95); --glass-border: rgba(29,36,51,.12);
   --field: #ffffff; --input-line: #9aa3b5;
   --hover: #f1ecda; --risk-row: #fbf2ec; --bubble: #efe9d6; --track: #e9e3d0; --ph: #e8e1cd; --ph-line: #a39a80;
+  /* шкала оценок (графики и полосы в карточке студента): красный — плохо, оранжевый — средне, жёлтый — хорошо, зелёный — отлично */
+  --sc-f: #8a1c16; --sc-risk: #b3261e; --sc-ok: #e8620a; --sc-good: #d8b20e; --sc-top: #2b8a3e;
+  /* разные цвета для столбцов/точек графиков (категории, фиксированный порядок) */
+  --cat-1: #257de0; --cat-2: #f47230; --cat-3: #00b894; --cat-4: #f2a600; --cat-5: #ee7fac; --cat-6: #008a17; --cat-7: #6a4ce2; --cat-8: #ec4647;
   --muted-bar: #8f98ab; --empty-slice: #d9dee8; --video-bg: #1d2433; --scrim: rgba(29,36,51,.45);
   --orbit: rgba(31,58,110,.16); --band: rgba(31,58,110,.045);
   --hl: #ffe45c;                                    /* «маркер» исходного проекта */
@@ -61,6 +65,8 @@
   --glass: rgba(16,20,56,.66); --glass-strong: rgba(11,14,42,.94); --glass-border: rgba(147,163,255,.16);
   --field: #0a0d28; --input-line: #5d66a8;
   --hover: #1a1f4f; --risk-row: #2b2036; --bubble: #1b2050; --track: #1c2150; --ph: #12163f; --ph-line: #4a5290;
+  --sc-f: #b32a2a; --sc-risk: #e5443c; --sc-ok: #f0891f; --sc-good: #e9c62e; --sc-top: #36b45e;
+  --cat-1: #338ced; --cat-2: #e76624; --cat-3: #00a888; --cat-4: #d28e05; --cat-5: #e24d8b; --cat-6: #0aac23; --cat-7: #9887ef; --cat-8: #eb6263;
   --muted-bar: #3a4070; --empty-slice: #232857; --video-bg: #04050f; --scrim: rgba(2,3,12,.66);
   --orbit: rgba(147,163,255,.20); --band: rgba(147,163,255,.05);
   --shadow: 0 1px 2px rgba(0,0,0,.4), 0 12px 32px rgba(0,0,0,.45);
