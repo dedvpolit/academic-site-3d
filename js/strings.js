@@ -423,3 +423,13 @@ kk: { 'as.chart.h': 'Пәндер бойынша қауіп аймағы', 'as.c
       'as.chart.note': 'Ағымдағы іріктемеде балы шектен төмен студенттер үлесі. Пәнді таңдау үшін бағанды басыңыз.',
       'as.chart.series': 'Қауіп аймағында, %', 'as.chart.tip': '{p} % — {t} студенттің {n}' }
 });
+
+/* ---- Пасхалка главной: нажатие на солнце (js/newyear.js) ---- */
+I18n.extend({
+ru: { 'ny.title': 'С Новым {y} годом!', 'ny.wish': 'Пусть все планеты выстраиваются в вашу пользу, а звёзды сходятся именно там, где нужно.',
+      'ny.again': 'Ещё раз', 'ny.close': 'Закрыть' },
+en: { 'ny.title': 'Happy New Year {y}!', 'ny.wish': 'May all your planets align and every star land exactly where it should.',
+      'ny.again': 'Once more', 'ny.close': 'Close' },
+kk: { 'ny.title': 'Жаңа {y} жылыңызбен!', 'ny.wish': 'Барлық планеталар сіздің пайдаңызға тізілсін, ал жұлдыздар дәл керек жерде тоғыссын.',
+      'ny.again': 'Тағы бір рет', 'ny.close': 'Жабу' }
+});
